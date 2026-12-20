@@ -4,7 +4,7 @@ set_option linter.style.header false
 set_option linter.style.longLine false
 
 /-!
-# Appendix C.4: a saturating cap makes first order undershoot (Gemma-2's soft cap)
+# Appendix A.14: a saturating cap makes first order undershoot (Gemma-2's soft cap)
 
 Along a pair's swap, one label's raw logit runs from `o₀` to `o₁`; the readout passes it through a cap `g` (for Gemma-2,
 `g(o) = c·tanh(o/c)`). The exact change of the capped logit is `g o₁ - g o₀`. A first-order value takes the cap's slope at the

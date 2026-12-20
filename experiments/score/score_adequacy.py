@@ -1,4 +1,4 @@
-"""How adequate the first-order description is at the readout, and what Gemma-2's soft cap does to it (Appendix C.4). Reads only
+"""How adequate the first-order description is at the readout, and what Gemma-2's soft cap does to it (Section 5.3 and Appendix A.14). Reads only
 experiments/results/score_readout.json and, for Gemma-2's raw label logits and start records, the readout outputs it names.
 
 The test (key cap_rank), the cap's mechanism in Gemma-2: in its fully mirrored main tasks, nu (computed before training from the

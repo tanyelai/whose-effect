@@ -4,12 +4,12 @@ set_option linter.style.header false
 set_option linter.style.longLine false
 
 /-!
-# Corollary 6: what the objective selects
+# Corollary 4: what the objective selects
 
 The theorems named `kind1_…` are about an effect-seeking objective in pure form, one strictly decreasing in the mean
 effect. Those named `kind2_…` are about a target-aimed objective in pure form, one that depends on `d` only through the
 mean effect and is uniquely minimised at a target `τ`. All statements are about the first-order mean effect
-`⟪d, M d⟫` (Theorem 5(i)) on the unit sphere. Eigenvalues follow Mathlib's order: `λ₀` is the paper's `λ₁`, and
+`⟪d, M d⟫` (Theorem 2(i)) on the unit sphere. Eigenvalues follow Mathlib's order: `λ₀` is the paper's `λ₁`, and
 `λ_{n-1}` its `λ_D`.
 -/
 
@@ -56,7 +56,7 @@ theorem top_eigenspace_of_rayleigh_eq_top (h0 : 0 < n) (d : E) (hd : ‖d‖ = 1
     have hrepr : b.repr d i = 0 := by rw [OrthonormalBasis.repr_apply_apply]; exact hc
     simp [b, hrepr]
 
-/-- **Corollary 6(i).** For an objective `L` strictly decreasing in the mean effect, a unit vector minimises
+/-- **Corollary 4(i).** For an objective `L` strictly decreasing in the mean effect, a unit vector minimises
 `L (⟪d, M d⟫)` over the unit sphere if and only if it reports the top eigenvalue; such a vector lies in the top
 eigenspace. -/
 theorem kind1_selects_top (h0 : 0 < n) (L : ℝ → ℝ) (hL : StrictAnti L) (d : E) (hd : ‖d‖ = 1) :
@@ -72,7 +72,7 @@ theorem kind1_selects_top (h0 : 0 < n) (L : ℝ → ℝ) (hL : StrictAnti L) (d 
   · rw [htop]
     exact hL.antitone (rayleigh_le_top hn hT h0 d' hd')
 
-/-- **Corollary 6(i), the excess.** The top eigenvalue exceeds the trace by `-∑_{j ≥ 1} λ_j`, the paper's
+/-- **Corollary 4(i), the excess.** The top eigenvalue exceeds the trace by `-∑_{j ≥ 1} λ_j`, the paper's
 `-∑_{j ≥ 2} λ_j`. -/
 theorem top_sub_trace (h0 : 0 < n) :
     hT.eigenvalues hn ⟨0, h0⟩ - LinearMap.trace ℝ E T = -∑ j ∈ Finset.univ.erase ⟨0, h0⟩, hT.eigenvalues hn j := by
@@ -81,7 +81,7 @@ theorem top_sub_trace (h0 : 0 < n) :
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ (⟨0, h0⟩ : Fin n))]
   ring
 
-/-- **Corollary 6(ii).** In dimension at least 2, the level set `{d : ‖d‖ = 1, ⟪d, M d⟫ = τ}` is non-empty if and only
+/-- **Corollary 4(ii).** In dimension at least 2, the level set `{d : ‖d‖ = 1, ⟪d, M d⟫ = τ}` is non-empty if and only
 if `λ_{n-1} ≤ τ ≤ λ₀`; an objective minimised exactly at `τ` and depending on `d` only through `⟪d, M d⟫` selects it. -/
 theorem kind2_selects_level (h2 : 2 ≤ n) (τ : ℝ) (f : ℝ → ℝ) (hf : ∀ x, x ≠ τ → f τ < f x) :
     ((∃ d : E, ‖d‖ = 1 ∧ ⟪d, T d⟫ = τ) ↔
@@ -103,9 +103,9 @@ theorem kind2_selects_level (h2 : 2 ≤ n) (τ : ℝ) (f : ℝ → ℝ) (hf : �
       · rw [h]
       · exact (hf _ h).le
 
-/-- **Corollary 6(iii).** A target-aimed objective with `τ = tr M` reaches the trace exactly when
+/-- **Corollary 4(iii).** A target-aimed objective with `τ = tr M` reaches the trace exactly when
 `λ_{n-1} ≤ tr M ≤ λ₀`, that is, when `∑_{j ≥ 1} λ_j ≤ 0 ≤ ∑_{j ≤ n-2} λ_j`. This holds under one shared direction
-(Proposition 7, `Paper.natural_trace_mem_range`), but not for every `M`: the two-pair example `Paper.counterexample_undershoot` has
+(Proposition 3, `Paper.natural_trace_mem_range`), but not for every `M`: the two-pair example `Paper.counterexample_undershoot` has
 `λ₀ < tr M`. -/
 theorem kind2_reaches_trace_iff (h2 : 2 ≤ n) :
     (∃ d : E, ‖d‖ = 1 ∧ ⟪d, T d⟫ = LinearMap.trace ℝ E T) ↔

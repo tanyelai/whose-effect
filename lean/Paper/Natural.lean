@@ -4,7 +4,7 @@ set_option linter.style.header false
 set_option linter.style.longLine false
 
 /-!
-# Proposition 7: one shared direction
+# Proposition 3: one shared direction
 
 When `𝔼[w Δᵀ] = w̄ mᵀ` (a shared readout direction `wᵢ = cᵢ w̄`, or a single code `Δᵢ = sᵢ Δ̄`), the first-order
 effect matrix is that of the single pair `(w̄, m)`. The angle statements are proved for the parametrisation
@@ -49,14 +49,14 @@ theorem effM_single_code (p s : ι → ℝ) (w : ι → E) (Δbar : E) :
   intro i _
   congr 1 <;> congr 1 <;> ring
 
-/-- **Proposition 7(i).** `e(d) = (dᵀw̄)(dᵀm)` and `tr M = w̄ᵀm`. -/
+/-- **Proposition 3(i).** `e(d) = (dᵀw̄)(dᵀm)` and `tr M = w̄ᵀm`. -/
 theorem natural_effect (wbar m d : E) : ⟪d, effM1 wbar m d⟫ = ⟪d, wbar⟫ * ⟪d, m⟫ := by
   rw [effM1, rayleigh_single, real_inner_comm wbar d]
 
 theorem natural_trace [FiniteDimensional ℝ E] (wbar m : E) : LinearMap.trace ℝ E (effM1 wbar m) = ⟪wbar, m⟫ := by
   rw [effM1, trace_effM]; simp
 
-/-- **Proposition 7(ii).** The readout direction and the input direction both land on the trace. -/
+/-- **Proposition 3(ii).** The readout direction and the input direction both land on the trace. -/
 theorem natural_endpoints (wbar m : E) (hw : wbar ≠ 0) (hm : m ≠ 0) :
     ⟪‖wbar‖⁻¹ • wbar, effM1 wbar m (‖wbar‖⁻¹ • wbar)⟫ = ⟪wbar, m⟫ ∧
       ⟪‖m‖⁻¹ • m, effM1 wbar m (‖m‖⁻¹ • m)⟫ = ⟪wbar, m⟫ := by
@@ -68,8 +68,8 @@ theorem natural_endpoints (wbar m : E) (hw : wbar ≠ 0) (hm : m ≠ 0) :
   · field_simp
   · rw [real_inner_comm m wbar]; field_simp
 
-/-- **Corollary 6(iii) under one shared direction.** The condition of `Paper.kind2_reaches_trace_iff` holds: the trace
-`tr M = ⟪w̄, m⟫` lies in `[λ_{n-1}, λ₀]` (dimension at least 2), since it is the effect along `ŵ` (Proposition 7(ii)), or
+/-- **Corollary 4(iii) under one shared direction.** The condition of `Paper.kind2_reaches_trace_iff` holds: the trace
+`tr M = ⟪w̄, m⟫` lies in `[λ_{n-1}, λ₀]` (dimension at least 2), since it is the effect along `ŵ` (Proposition 3(ii)), or
 `0`, the effect along every unit vector, when `w̄ = 0` or `m = 0`. -/
 theorem natural_trace_mem_range [FiniteDimensional ℝ E] {n : ℕ} (hn : Module.finrank ℝ E = n) (h2 : 2 ≤ n)
     (wbar m : E) :
@@ -85,7 +85,7 @@ theorem natural_trace_mem_range [FiniteDimensional ℝ E] {n : ℕ} (hn : Module
   · rw [not_or] at h
     exact ⟨_, norm_smul_inv_norm h.1, (natural_endpoints wbar m h.1 h.2).1⟩
 
-/-- **Proposition 7(iii), the arc.** With orthonormal `m̂, u`, `w̄ = A (cos θ m̂ + sin θ u)` and `m = B m̂`, the unit
+/-- **Proposition 3(iii), the arc.** With orthonormal `m̂, u`, `w̄ = A (cos θ m̂ + sin θ u)` and `m = B m̂`, the unit
 vector `d = cos φ m̂ + sin φ u` has `e(d) = tr M · (1 + sin φ sin (θ - φ) / cos θ)`. -/
 theorem natural_arc (mh u : E) (hmh : ‖mh‖ = 1) (hu : ‖u‖ = 1) (hmu : ⟪mh, u⟫ = 0) (A B θ φ : ℝ)
     (hθ : cos θ ≠ 0) :
@@ -108,7 +108,7 @@ theorem natural_arc (mh u : E) (hmh : ‖mh‖ = 1) (hu : ‖u‖ = 1) (hmu : �
     field_simp
     linear_combination (A * B * cos θ ^ 2) * sin_sq_add_cos_sq φ
 
-/-- **Proposition 7(iii), the top.** `λ₁ / tr M = (1 + 1/cos θ)/2` with `cos θ = ⟪w̄, m⟫ / (‖w̄‖‖m‖) > 0`; `λ₁` is
+/-- **Proposition 3(iii), the top.** `λ₁ / tr M = (1 + 1/cos θ)/2` with `cos θ = ⟪w̄, m⟫ / (‖w̄‖‖m‖) > 0`; `λ₁` is
 the top eigenvalue, Mathlib's index `0`. -/
 theorem natural_top_ratio [FiniteDimensional ℝ E] {n : ℕ} (hn : Module.finrank ℝ E = n) (h2 : 2 ≤ n)
     (wbar m : E) (hcos : 0 < ⟪wbar, m⟫) :
@@ -122,7 +122,7 @@ theorem natural_top_ratio [FiniteDimensional ℝ E] {n : ℕ} (hn : Module.finra
   have hm0 : ‖m‖ ≠ 0 := norm_ne_zero_iff.mpr hm
   field_simp
 
-/-- **Proposition 7(iii), between.** Every direction strictly between `m̂` and `ŵ` (`0 < φ < θ < π/2`) exceeds the
+/-- **Proposition 3(iii), between.** Every direction strictly between `m̂` and `ŵ` (`0 < φ < θ < π/2`) exceeds the
 trace. -/
 theorem natural_between_exceeds (mh u : E) (hmh : ‖mh‖ = 1) (hu : ‖u‖ = 1) (hmu : ⟪mh, u⟫ = 0) (A B θ φ : ℝ)
     (hA : 0 < A) (hB : 0 < B) (hθ : θ < π / 2) (hφ0 : 0 < φ) (hφθ : φ < θ) :
@@ -141,7 +141,7 @@ theorem natural_between_exceeds (mh u : E) (hmh : ‖mh‖ = 1) (hu : ‖u‖ = 
   have : 0 < sin φ * sin (θ - φ) / cos θ := by positivity
   nlinarith
 
-/-- **Proposition 7(iii), the top is the bisector, uniquely up to sign.** Among unit vectors, `d` reaches the top
+/-- **Proposition 3(iii), the top is the bisector, uniquely up to sign.** Among unit vectors, `d` reaches the top
 `(⟪w̄, m⟫ + ‖w̄‖‖m‖)/2` of `e(d) = (dᵀw̄)(dᵀm)` if and only if `d = ± c/‖c‖` with `c = ‖m‖ w̄ + ‖w̄‖ m`, the bisector of
 `ŵ` and `m̂`. -/
 theorem natural_top_bisector (wbar m c d : E) (hcdef : c = ‖m‖ • wbar + ‖wbar‖ • m) (hc : c ≠ 0) (hd : ‖d‖ = 1) :

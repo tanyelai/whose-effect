@@ -1,4 +1,4 @@
-"""RAVEL's interval at the readout (Appendix B.4): the two-way cluster interval by the entity of each value (Cameron, Gelbach and
+"""RAVEL's interval at the readout (arXiv v1, Appendix B.4): the two-way cluster interval by the entity of each value (Cameron, Gelbach and
 Miller 2011), as experiments/score/score_readout_tinterval.py computes it, for the readings the paper takes from it: T's interval in the
 population rule, the room, the excess (key excess) and the comparison with the squared error (objective). The mirror bootstrap's values stay
 beside the row, under "mirror_readings". Every count's numerator and denominator are read with the same clustering, so a RAVEL

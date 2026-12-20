@@ -1,4 +1,4 @@
-"""The off-route class on small_npi_fg_agr, with the difference tested directly (Section 6; App. D.1). A cell whose DAS interval lies
+"""The off-route class on small_npi_fg_agr, with the difference tested directly (Section 6; arXiv v1, App. D.1). A cell whose DAS interval lies
 above zero while G*'s does not (G* with its context chosen on the training pairs; key off) compares two significance tests;
 this also tests the difference itself, DAS - G*, over T, on the map's own resamples, at each such cell (raw, and after
 Benjamini-Hochberg per model at q = 0.025 within the class), which makes it off-route proper; and, at every zero-class cell

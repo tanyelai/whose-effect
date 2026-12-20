@@ -1,5 +1,5 @@
 """Tests experiments/score/inside_set_post.py: the readings of one named set of maps inside the network, made after
-experiments/score/score_inside.py has scored the set (Section 6; App. D.1). Synthetic data only (a tree with known answers; no model, no
+experiments/score/score_inside.py has scored the set (Section 6; arXiv v1, App. D.1). Synthetic data only (a tree with known answers; no model, no
 outputs of the runs); exits 1 on a failure.
 Here score_inside.py (--fake) scores the synthetic maps first, as it does a real set. The readings, with their output keys: the
 ranking, in which the first-order excess (lambda_1 - tr M) ranks DAS's excess over the network's own interchange G against

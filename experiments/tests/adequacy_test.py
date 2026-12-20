@@ -4,7 +4,7 @@ a failure.
 The cap test (output key cap_rank) reads Gemma-2's fully mirrored main tasks. There nu, how far a swap moves the two labels' raw
 logits relative to the cap c (median over test pairs, before any training), should rank delta, the cap's own change of
 log(top/lambda_1): capped minus uncapped on the same task. The decision is a one-sided permutation test (p < 0.025)
-(Appendix C.4, "Ranking the cap's shift before training"). The test must
+(arXiv v1, Appendix C.4, "Ranking the cap's shift before training"). The test must
 - hold when the cap's own contribution grows with nu (e_cap = e_uncap + h(nu));
 - fail when nu is unrelated (at most 4 of 60 trials);
 - fail when nu drives the ceiling error equally with and without the cap (a curvature that is not the cap's; at most 1 of 10

@@ -1,6 +1,6 @@
 """Appendix figure (fig:atlas, text width, 397 pt): CausalGym's negative-polarity map, rebuilt in Pythia-1b under the
 benchmark's protocol at every layer (the code's odd layers and the readout cell from experiments/results/inside/, its even layers from
-experiments/results/inside_even/), read twice. Drawn as a heat map, as CausalGym's own Figure 5(b): words down, layers across (the paper's layer l = the output of
+experiments/results/inside_even/), read twice. Drawn as a heat map, as CausalGym's own arXiv v1, Figure 5(b): words down, layers across (the paper's layer l = the output of
 block l, the code's L - 1; out: the readout cell), one scale from 0 to T. Left, the network's own interchange in its best
 context, G* (the context chosen on the training pairs, measured on the test pairs; at the readout cell, its own swap); right,
 cross-entropy DAS, the mean of its three starts. Each map carries the other's path, outlined: on the left map DAS's best
@@ -12,7 +12,10 @@ shade from 0 to T is drawn as a scale. DAS's picks are asserted equal to
 experiments/results/score_causalgym_map.json's. Brackets: the licensor at the paper's layers cgmNpiFrom to cgmNpiLicLast, where DAS still
 picks it, with G*'s largest value and DAS's range there (the text's numbers, paper/sections/numbers_cgmap.tex, asserted equal).
 Every number is a mean over the task's test pairs, over T.
-Usage: python -I paper/scripts/fig_cgmap.py [--out=<dir>]
+Usage: python -I paper/scripts/fig_cgmap.py [--out=<dir>] [--current]
+--current: the current version's figure, in svgfig's one system for all figures (no titles; bold lowercase panel letters; short
+labels in the paper's vocabulary; the canvas fitted to the drawing), into paper/figures unless --out says otherwise (without --current, the arXiv v1 figure, into build/figures-v1);
+without it, arXiv v1's figure, unchanged.
 """
 import json
 import re
@@ -23,10 +26,10 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import figdata  # noqa: E402
-from svgfig import C, FS, NIPSW, R, T, render, tw
+from svgfig import CURRENT, C, FS, TEXTW, R, T, pend, pstart, render, tw
 from svgfig import L as line  # L is a layer here  # noqa: E402
 
-OUT = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--out=")), str(figdata.ROOT / "paper/figures"))
+OUT = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--out=")), str(figdata.ROOT / ("paper/figures" if CURRENT else "build/figures-v1")))
 M, TASK = "pythia-1b", "npi_any_subj-relc"
 J1 = json.load(open(figdata.ROOT / f"experiments/results/inside/inside_{M}_{TASK}.json"))
 Z1 = np.load(figdata.ROOT / f"experiments/results/inside/inside_{M}_{TASK}.npz")
@@ -58,8 +61,8 @@ def mix(c1, c2, t):
     return "#" + "".join(f"{round(x + (y - x) * t):02X}" for x, y in zip(a, z))
 
 
-ramp = lambda col, v: mix("#F4F4F4", col, min(max(v, 0.0), 1.0) ** 0.7)  # noqa: E731
-W = NIPSW
+ramp = lambda col, v: mix("#FFFFFF" if CURRENT else "#F4F4F4", col, min(max(v, 0.0), 1.0) ** 0.7)  # noqa: E731   (current version: from white, on the tint)
+W = TEXTW
 MB = dict(re.findall(r"\\newcommand\{\\(\w+)\}\{([^}]*)\}", (figdata.ROOT / "paper/sections/numbers_cgmap.tex").read_text()))
 # the licensor's cells after the network has moved on (the paper's layers cgmNpiFrom..cgmNpiLicLast, the code's one more): what
 # G* and DAS give there, the text's numbers (asserted equal)
@@ -67,20 +70,29 @@ LIC = [L for L in layers if int(MB["cgmNpiFrom"]) <= L - 1 <= int(MB["cgmNpiLicL
 assert all(das_best[L][1] == 1 for L in LIC)
 gs_max = max(val[(L, 1)]["gs"] for L in LIC); das_lo, das_hi = min(val[(L, 1)]["e"] for L in LIC), max(val[(L, 1)]["e"] for L in LIC)
 assert (f"{gs_max:.2f}", f"{das_lo:.1f}", f"{das_hi:.1f}") == (MB["cgmNpiGsMax"], MB["cgmNpiDasLo"], MB["cgmNpiDasHi"])
-cw, ch = 10.2, 8.0
+cw, ch = (9.8 if CURRENT else 10.2), 8.0                                     # current version: the two cards fit the width
 gx1, y0 = 44.0, 49.0
 gx2 = gx1 + len(layers) * cw + 2.0 + 22.0
-b = T(0, 9, "Rebuilt at every layer, DAS stays on the licensor after the network has moved on", FS["title"], weight=600)
-b += T(0, 17.6, "Pythia-1b, CausalGym's negative-polarity task under its protocol; means over the test pairs, in T", FS["sub"], C["muted"])
-b += T(gx1 + len(layers) * cw / 2, 31.0, "whole-state patching in its best context, G*", FS["axis"], C["net"], anchor="middle", weight=600)
-b += T(gx2 + len(layers) * cw / 2, 31.0, "cross-entropy DAS, mean of three trained runs", FS["axis"], C["das"], anchor="middle", weight=600)
+b = ""
+if not CURRENT:
+    b += T(0, 9, "Rebuilt at every layer, DAS stays on the licensor after the network has moved on", FS["title"], weight=600)
+    b += T(0, 17.6, "Pythia-1b, CausalGym's negative-polarity task under its protocol; means over the test pairs, in T", FS["sub"], C["muted"])
+    HEADS = ("whole-state patching in its best context, G*", "cross-entropy DAS, mean of three trained runs")
+else:                                                                       # current version: two panels, lettered; the caption names the rest
+    HEADS = ("whole-state patching in its best context, G*", "DAS, cross-entropy")
+b += pstart("a")                                                             # current version: map (a) with the row names, map (b), on cards
+b += T(gx1 + len(layers) * cw / 2, 31.0, HEADS[0], FS["axis"], C["net"], anchor="middle", weight=600)
+b += T(gx2 + len(layers) * cw / 2, 31.0, HEADS[1], FS["axis"], C["das"], anchor="middle", weight=600) if not CURRENT else ""
 for k, nm in enumerate(NAMES):
     b += T(gx1 - 3.0, y0 + k * ch + ch / 2 + 2.1, nm, FS["axis"], C["ink"] if k == 0 else C["muted"], anchor="end")
-NOTE = f"DAS still picks the licensor, {das_lo:.1f}\u2013{das_hi:.1f} T; G* at most {gs_max:.2f} T"
+NOTE = (f"DAS {das_lo:.1f}\u2013{das_hi:.1f} T; G* at most {gs_max:.2f} T" if CURRENT else
+        f"DAS still picks the licensor, {das_lo:.1f}\u2013{das_hi:.1f} T; G* at most {gs_max:.2f} T")
 PATH = "whole-state patching's largest region in each layer"
-for gx0, col, kv, mark, mark_col, note, top in ((gx1, C["net"], "gs", das_best, C["das"], NOTE, "T"),
+for gx0, col, kv, mark, mark_col, note, top in ((gx1, C["net"], "gs", das_best, C["das"], NOTE, "T or more" if CURRENT else "T"),
                                                  (gx2, C["das"], "e", van_best, C["net"], None, "T or more")):
     cx = lambda jx, g=gx0: g + jx * cw + (2.0 if jx == len(layers) - 1 else 0.0)  # noqa: E731
+    if CURRENT and gx0 == gx2:
+        b += pend() + pstart("b") + T(gx2 + len(layers) * cw / 2, 31.0, HEADS[1], FS["axis"], C["das"], anchor="middle", weight=600)
     for (L, r), v in val.items():
         x, y = cx(layers.index(L)), y0 + (r - 1) * ch
         b += R(x + 0.3, y + 0.3, cw - 0.6, ch - 0.6, ramp(col, v[kv]), r=0.4)
@@ -94,7 +106,10 @@ for gx0, col, kv, mark, mark_col, note, top in ((gx1, C["net"], "gs", das_best, 
         assert (bx0 + bx1) / 2 + tw(note, FS["note"]) / 2 < gx2 - 4 and (bx0 + bx1) / 2 - tw(note, FS["note"]) / 2 > 0, note
     else:                                                                    # right: the blue path named over its first cells
         assert all(van_best[L][1] == 1 for L in layers[:4]), "the path starts on the licensor's row"
-        b += T(cx(0), y0 - 5.0, PATH, FS["note"], C["net"])                  # as the left note: a note, not a heading
+        if CURRENT:                                                             # centred over what it names, as the left note: the path
+            b += T(gx0 + len(layers) * cw / 2, y0 - 5.0, PATH, FS["note"], C["net"], anchor="middle")   # runs the map's width, as its head
+        else:
+            b += T(cx(0), y0 - 5.0, PATH, FS["note"], C["net"])              # as the left note: a note, not a heading
         assert cx(0) + tw(PATH, FS["note"]) < W
     yl = y0 + len(NAMES) * ch
     for jx, L in enumerate(layers):
@@ -108,6 +123,7 @@ for gx0, col, kv, mark, mark_col, note, top in ((gx1, C["net"], "gs", das_best, 
     b += T(sx + 22.0, yl + 13.5, top, FS["tick"], C["muted"])
     assert sx + 22.0 + tw(top, FS["tick"]) + 4 < gx0 + len(layers) * cw / 2 - tw("layer", FS["tick"]) / 2
 assert gx1 - 3.0 - tw("contacted", FS["axis"]) >= 0
-render("fig_cgmap", W, yl + 17.0, b, OUT)
+b += pend()
+render("fig_cgmap", W, yl + 17.0, b, OUT, cards_=dict(rows=[["a", "b"]], vlink=[("a", "b")]) if CURRENT else None)
 print("fig_cgmap: DAS picks " + " ".join(f"{L - 1}:{NAMES[das_best[L][1] - 1]}" for L in layers[:-1])
       + f"; licensor, paper layers {LIC[0] - 1}-{LIC[-1] - 1}: G* at most {gs_max:.3f} T, DAS {das_lo:.2f}-{das_hi:.2f} T")

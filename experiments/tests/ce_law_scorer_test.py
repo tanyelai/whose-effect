@@ -1,5 +1,5 @@
 """Tests experiments/score/score_readout_ce_law.py end to end: whether first order applied to cross-entropy's own measure, log p(y_s),
-predicts where cross-entropy DAS lands (Appendix C.2, "Cross-entropy ends near its own optimum"). Needs outputs of the runs: the
+predicts where cross-entropy DAS lands (arXiv v1, Appendix C.2, "Cross-entropy ends near its own optimum"). Needs outputs of the runs: the
 readout's outputs for GPT-2 and Pythia-410m (experiments/results/score_readout.json, experiments/results/readout/ and experiments/results/readout/dirs/;
 run experiments/run/readout.sh and experiments/score/score_readout.py first). The law's outputs are built on them synthetically; no model is
 loaded. Exits on the first failed assert.

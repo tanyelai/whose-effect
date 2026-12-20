@@ -1,4 +1,4 @@
-"""One test pair from each data source of Section 5's main population (tab:tasks, in App. B.1): the first pair of one
+"""One test pair from each data source of arXiv v1's Section 5 main population (tab:tasks, in its App. B.1): the first pair of one
 task's test file, split into its regions, with its labels, the number of label pairs among the task's test pairs, and the
 task's train/test counts. Regions where base and source differ are written base/source, as in the map figures; the
 start-of-text token is left out. The files are the ones the readout read (experiments/matrix/registry.py's groups): CausalGym from
@@ -6,7 +6,7 @@ the Hugging Face snapshot the runs pinned (registry.CAUSALGYM_REV), the other so
 built per model (Kumon & Yanaka, Tigges et al., RAVEL) as built for GPT-2. Each source's task is named in the table; every
 one is in GPT-2's main population, and the table has one row per source of the population (asserted against
 experiments/results/score_readout.json).
-Writes paper/sections/tab_tasks.tex. Usage: python -I paper/scripts/table_tasks.py
+Writes build/tables-v1/tab_tasks.tex. Usage: python -I paper/scripts/table_tasks.py
 """
 import json
 import os
@@ -115,5 +115,5 @@ tex = r"""\begin{table}[tbp]
   \end{tabular}
 \end{table}
 """
-(ROOT / "paper/sections/tab_tasks.tex").write_text(tex)
-print("wrote paper/sections/tab_tasks.tex")
+(ROOT / "build/tables-v1").mkdir(parents=True, exist_ok=True); (ROOT / "build/tables-v1/tab_tasks.tex").write_text(tex)
+print("wrote build/tables-v1/tab_tasks.tex")

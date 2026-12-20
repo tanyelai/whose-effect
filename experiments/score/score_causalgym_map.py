@@ -1,5 +1,5 @@
 """CausalGym's own aggregate on the rebuilt maps at every layer, and the part of DAS's lead over vanilla that the network does
-not produce (Section 7.1 and Appendix E.1, Table 8). experiments/tests/causalgym_map_scorer_test.py tests it on synthetic maps with known
+not produce (Section 7.1, and arXiv v1, Appendix E.1 and Table 8). experiments/tests/causalgym_map_scorer_test.py tests it on synthetic maps with known
 answers.
 Inputs: per model and CausalGym task, the inside map's odd layers and readout cell (experiments/results/inside/inside_<m>_<t>.json,
 .npz) and the even-layer run (experiments/results/inside_even/inside_<m>_<t>_even.json, .npz), both by experiments/scripts/inside.py.
@@ -62,6 +62,7 @@ sys.path.insert(0, str(ROOT / "experiments/lib")); sys.path.insert(0, str(ROOT /
 from regions import facts  # noqa: E402
 from instrument_tol import tol  # noqa: E402
 from provenance import not_this_code  # noqa: E402
+from measure import boot_ratio, interval as measure_interval  # noqa: E402
 
 
 def degenerate(J1, J2, task):
@@ -250,7 +251,13 @@ for m, t in pairs:
     if hashlib.sha256(np.ascontiguousarray(C, dtype=np.int64).tobytes()).hexdigest()[:16] != J1["boot_counts_sha"]:
         stop.append(f"{m} {t}: the regenerated resamples are not the run's"); continue
     excl, bad_regions = degenerate(J1, J2, t)
-    rec = dict(instruments=instruments_ok(J1, Z1) and instruments_ok(J2, Z2), degenerate_regions=bad_regions, degenerate_cells=len(excl))
+    # the paper's entry rule for a map (Section 4), as experiments/score/score_inside.py applies it: at least 20 training and test
+    # rows and 20 test clusters, and T's interval above zero; a map that fails it stays in the per-map records but enters no
+    # model's shares
+    T = Z1["T"]; Tlo = measure_interval(float(T.mean()), boot_ratio(T, np.ones_like(T), C))[0]
+    enters = bool(J1["n_train"] >= 20 and J1["n_test"] >= 20 and J1["n_clusters_test"] >= 20 and Tlo > 0)
+    rec = dict(instruments=instruments_ok(J1, Z1) and instruments_ok(J2, Z2), enters=enters, T_lo=Tlo, degenerate_regions=bad_regions,
+               degenerate_cells=len(excl))
     for reading, ex in (("primary", excl), ("sensitivity", frozenset())):
         q, raw, region, layer_rec, layers = per_map(J1, Z1, J2, Z2, C, exclude=ex)
         rec[reading] = dict(layers=len(layers), **{k: summarise(v) for k, v in q.items()},
@@ -278,6 +285,8 @@ for m, t in pairs:
     report["maps"][f"{m}/{t}"] = rec
     if not rec["instruments"]:
         report["excluded"][f"{m}/{t}"] = "instruments"
+    elif not rec["enters"]:                                               # listed apart: the instruments hold, the rule leaves it out
+        report.setdefault("not_entering", {})[f"{m}/{t}"] = "fewer than 20 rows or clusters, or T's interval not above zero"
 if stop:
     print("STOP:\n  " + "\n  ".join(stop)); sys.exit(2)
 # the alignment with the published figure: Pythia-1b on npi_any_subj-relc against its darkness (regions 1..8, paper layers 0..14)
@@ -299,7 +308,7 @@ if "pythia-1b/npi_any_subj-relc" in report["maps"] and DARK.is_file():
 # s_off (tested: its interval above 0) and s_N (reported): per model over its maps whose instruments hold, and pooled
 models = sorted({k.split("/")[0] for k in report["maps"]})
 for m in models:
-    recs = {k.split("/")[1]: v for k, v in report["maps"].items() if k.startswith(m + "/") and v["instruments"]}
+    recs = {k.split("/")[1]: v for k, v in report["maps"].items() if k.startswith(m + "/") and v["instruments"] and v["enters"]}
     if not recs:
         report["models"][m] = dict(tasks=0); continue
     rs = lambda key, reading="primary": {construction(t): [((v[reading] if isinstance(v[reading], dict) else v["primary"])[key[0]]["pt"],  # noqa: E731
@@ -311,16 +320,18 @@ for m in models:
                                s_off_sensitivity=boot_ratio_sums(rs(("off_lead", "X"), "sensitivity")), off_picks=off_picks(recs),
                                s_N=s_n, s_N_inner=s_n_in,
                                through_attention_median=float(np.nanmedian([v["primary"]["through_attention"]["pt"] for v in recs.values()])),
-                               published=[{"task": t, **v["published"]} for t, v in recs.items() if "published" in v])
+                               # the rebuild's check against the published values reads every map whose instruments hold
+                               published=[{"task": k.split("/")[1], **v["published"]} for k, v in report["maps"].items()
+                                          if k.startswith(m + "/") and v["instruments"] and "published" in v])
 judged = [m for m in models if report["models"][m]["tasks"]]
 groups = {}
 for k, v in report["maps"].items():
-    if k.split("/")[0] in judged and v["instruments"]:
+    if k.split("/")[0] in judged and v["instruments"] and v["enters"]:
         groups.setdefault(construction(k.split("/")[1]), []).append((v["primary"]["off_lead"]["pt"], v["primary"]["X"]["pt"]))
 if groups:
     iv = boot_ratio_sums(groups)
     report["pooled"] = dict(models=judged, s_off=iv, s_off_above_0=bool(iv[1] > 0),
-                            off_picks=off_picks({k: v for k, v in report["maps"].items() if k.split("/")[0] in judged and v["instruments"]}))
+                            off_picks=off_picks({k: v for k, v in report["maps"].items() if k.split("/")[0] in judged and v["instruments"] and v["enters"]}))
 
 
 def strip(x):
@@ -343,6 +354,8 @@ for m, v in report["models"].items():
               f"{'s_off_above_0' if v['s_off_above_0'] else 'does not hold'}; s_N {v['s_N'][0]:.2f}")
 for k, why in report["excluded"].items():
     print(f"  excluded {k}: {why}")
+for k, why in report.get("not_entering", {}).items():
+    print(f"  not entering {k}: {why}")
 if report.get("pooled"):
     p = report["pooled"]; print(f"pooled ({len(p['models'])} models): s_off {p['s_off'][0]:.2f} [{p['s_off'][1]:.2f}, {p['s_off'][2]:.2f}]")
 print(f"written {dest}")

@@ -1,11 +1,11 @@
-"""The models table (tab:models, in App. B.2): every model any part of the paper uses, its architecture from its config at the
+"""The models table (tab:models, in arXiv v1, App. B.2): every model any part of the paper uses, its architecture from its config at the
 pinned revision (paper/scripts/model_configs.json, fetched once from the Hub), and where it is used, read from the result
 files themselves:
-  readout   Section 5 and App. C.1: the readout's outputs exist for the model (experiments/results/readout/readout_<tag>_m_*.json)
-  maps      Section 6: the model is in a scored set of maps (experiments/results/inside_sets/<set>.post.json)
-  benchmarks Section 7: c, CausalGym's released code (experiments/results/score_causalgym_rerun.json); s, the sentiment authors' code
-            (experiments/results/score_sentiment_reread.json); p, CausalGym's map protocol (the maps Section 7.1 reads, PROTOCOL below)
-Usage: python -I paper/scripts/table_models.py     writes paper/sections/tab_models.tex
+  readout   arXiv v1, Section 5 and App. C.1: the readout's outputs exist for the model (experiments/results/readout/readout_<tag>_m_*.json)
+  maps      arXiv v1, Section 6: the model is in a scored set of maps (experiments/results/inside_sets/<set>.post.json)
+  benchmarks arXiv v1, Section 7: c, CausalGym's released code (experiments/results/score_causalgym_rerun.json); s, the sentiment authors' code
+            (experiments/results/score_sentiment_reread.json); p, CausalGym's map protocol (the maps arXiv v1, Section 7.1 reads, PROTOCOL below)
+Usage: python -I paper/scripts/table_models.py     writes build/tables-v1/tab_models.tex
 """
 import glob
 import json
@@ -78,5 +78,5 @@ out = r"""\begin{table}[tbp]
   \end{tabular}
 \end{table}
 """
-(ROOT / "paper/sections/tab_models.tex").write_text(out)
+(ROOT / "build/tables-v1").mkdir(parents=True, exist_ok=True); (ROOT / "build/tables-v1/tab_models.tex").write_text(out)
 print(f"tab_models: {len(rows)} models; readout {len(readout)}, maps {len(maps)}, CausalGym's code {len(rerun)}, sentiment {len(sent)}")

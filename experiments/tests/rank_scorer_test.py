@@ -2,7 +2,7 @@
 the scorer. Synthetic data only (rank sweeps and readout outputs with known answers; no model, no outputs of the runs); exits 1
 on a failure.
 The rank sweep trains DAS at the readout at ranks 1, 2, 4, 16, 64, q (the number of labels less one) and D-1 (Section 5.4; the
-theory is App. A.3). The scorer's tests, with their output keys: a cross-entropy start above the first-order rank-k top K_k,
+theory is App. A.11). The scorer's tests, with their output keys: a cross-entropy start above the first-order rank-k top K_k,
 the ceiling (ceiling_k); cross-entropy DAS above T in every task with room at rank k, the excess (excess_k); cross-entropy above the squared
 error there (objective_k); rank-k over rank-one ratios in two-label tasks (one_question_ratios); the gains from rank one in tasks with more than one label
 pair (gains); medians per rank (medians). Each violation also carries the readout's trace deviation (trace), and the twin compares the

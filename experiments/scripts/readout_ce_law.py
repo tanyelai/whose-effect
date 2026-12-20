@@ -1,4 +1,4 @@
-"""Cross-entropy's own range at the readout (Appendix C.2, "Cross-entropy ends near its own optimum"). Minimising the source label's
+"""Cross-entropy's own range at the readout (arXiv v1, Appendix C.2, "Cross-entropy ends near its own optimum"). Minimising the source label's
 cross-entropy maximises the mean of f = log p(y_s), so to first order it seeks the top of f's range, v_f = v1(M_f), and its
 effect on the log odds is that direction's. Nothing about the model is trained.
 

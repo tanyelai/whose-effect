@@ -38,10 +38,11 @@ the code in this tree (`lib/provenance.py`).
 
 | the paper | runs | scorers | written into the paper by |
 |---|---|---|---|
-| Section 5, at the readout | `run/readout.sh`, `run/decomp.sh` | `score_readout*.py`, `score_adequacy.py`, `score_scale.py`, `cap_mechanism.py` | `numbers_main.py`, `fig_readout.py`, `fig_law.py`, `fig_trace.py`, `fig_npi_decomp.py`, `table_readout.py`, `table_scale.py` |
+| Section 5, at the readout | `run/readout.sh`, `run/decomp.sh` | `score_readout*.py`, `score_adequacy.py`, `score_scale.py`, `cap_mechanism.py` | `numbers_main.py`, `fig_readout.py`, `fig_law.py` |
 | Section 6, inside the network | `run/inside.sh` | `score_inside_set.py`, `inside_set_post.py`, `inside_forms_post.py`, `inside_excess_rank.py` | `numbers_main.py`, `fig_guide_b.py`, `fig_guide_d.py`, `fig_guide_f.py` |
-| Section 7, benchmark scores | `run/causalgym_maps.sh`, `run/sentiment.sh`, `run/causalgym_rerun.sh` | `score_causalgym_map.py`, `score_sentiment_reread.py`, `score_causalgym_rerun.py` | `numbers_cgmap.py`, `fig_cgmap.py`, `fig_benchmarks.py`, `table_causalgym.py`, `table_sentiment.py` |
-| the running example | `run/inside.sh`, `run/readout.sh` | the maps themselves | `fig_guide_a.py` to `fig_guide_f.py` |
+| Section 7, benchmark scores | `run/causalgym_maps.sh`, `run/sentiment.sh` | `score_causalgym_map.py`, `score_sentiment_reread.py` | `numbers_cgmap.py`, `table_causalgym.py` (its numbers), `fig_cgmap.py`, `fig_benchmarks.py` |
+| the running example | `run/inside.sh`, `run/readout.sh` | the maps themselves | `fig_guide_a_nodes.py`, `fig_guide_b.py`, `fig_guide_c.py`, `fig_guide_d.py`, `fig_guide_f.py` |
+| arXiv v1 only: its Appendix E.2 (CausalGym's code re-run) and the figures and tables the current version dropped | `run/causalgym_rerun.sh` | `score_causalgym_rerun.py` | `fig_trace.py`, `fig_npi_decomp.py`, `table_readout.py`, `table_scale.py`, `table_sentiment.py` |
 
 ## Tests
 

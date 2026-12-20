@@ -1,5 +1,5 @@
 """Tests experiments/score/score_causalgym_rerun.py: CausalGym's code as released against the same code with the two-line position fix,
-on the tasks whose positions the released code reads shifted (Appendix E.2). Synthetic data only (CausalGym-format outputs with
+on the tasks whose positions the released code reads shifted (arXiv v1, Appendix E.2). Synthetic data only (CausalGym-format outputs with
 known answers; no model, no outputs of the runs); exits 1 on a failure.
 The scorer's readings, with their output keys: the instrument (on two aligned controls the deterministic methods give
 identical rows in both conditions); the fix's change of the mean difference over vanilla, and that ratio's level against

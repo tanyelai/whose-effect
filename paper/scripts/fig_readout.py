@@ -15,7 +15,7 @@ JSON prompt of the Nobel laureates' gender). Nothing lies above the axis (assert
     one, Pythia-160m's sentiment classification (asserted).
 (b) The one-question tasks of the models whose logits are not capped, ordered by the angle theta between the mean readout
     gradient and the mean input change (training pairs, midpoint gradients); dashed: the top predicted from it before training,
-    (1 + 1/cos theta)/2 (Proposition 7), in the same order as theta; pale orange: the middle half of cross-entropy DAS
+    (1 + 1/cos theta)/2 (Proposition 3), in the same order as theta; pale orange: the middle half of cross-entropy DAS
     around the prediction (the first to third quartile of DAS over the prediction, over these tasks); discs: cross-entropy DAS.
     One task whose cross-entropy effect's interval is not above zero is left out (asserted). The number measures the pattern
     the panel shows: the rank correlation between the prediction and cross-entropy DAS over each model's tasks (angle in
@@ -23,13 +23,16 @@ JSON prompt of the Nobel laureates' gender). Nothing lies above the axis (assert
 (c) Per model, every model scored (experiments/results/score_readout.json): the median over its main tasks of cross-entropy DAS over
     T (r, filled) and of the out-of-sample top over T (rho, open); lines join a family's sizes (Pythia 160m to 6.9b, Qwen2.5
     0.5B to 32B, Llama 3.2-1B to 3.1-8B); GPT-2, SmolLM2 and Gemma-2 stand alone. The lines draw medians and test nothing:
-    the test of size within a family is Appendix C.7's (experiments/score/score_scale.py). Row height follows the number of models.
+    the test of size within a family is arXiv v1, Appendix C.7's (experiments/score/score_scale.py). Row height follows the number of models.
 Each panel: a title (the finding) and, as a subtitle, the numbers that measure what the panel shows (where each loss lands in
 (a), the prediction's rank correlation with DAS in (b)); no key: each mark is named where it is drawn, and the grey of (a), the
 margin between T and the maximum, lies between two named lines (no spot inside it is clear of the discs for a label).
 The scorer's rows hold these under excess (cross-entropy DAS over T, its interval against T), angle (the one-angle prediction P
 of the top and its rank correlation with DAS) and objective (where the squared error lands).
-Usage: python -I paper/scripts/fig_readout.py [--out=<dir>]
+Usage: python -I paper/scripts/fig_readout.py [--out=<dir>] [--current]
+--current: the current version's figure, in svgfig's one system for all figures (no titles; bold lowercase panel letters; short
+labels in the paper's vocabulary; the canvas fitted to the drawing), into paper/figures unless --out says otherwise (without --current, the arXiv v1 figure, into build/figures-v1);
+without it, arXiv v1's figure, unchanged.
 """
 import json
 import math
@@ -40,9 +43,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import figdata  # noqa: E402
-from svgfig import C, FS, L, MK, NIPSW, P, T, linscale, logscale, render, tw  # noqa: E402
+from svgfig import BG, CURRENT, C, FS, L, MK, TEXTW, P, T, linscale, logscale, pend, pstart, render, tw  # noqa: E402
 
-OUT = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--out=")), str(figdata.ROOT / "paper/figures"))
+OUT = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--out=")), str(figdata.ROOT / ("paper/figures" if CURRENT else "build/figures-v1")))
 S = json.load(open(figdata.ROOT / "experiments/results/score_readout.json"))
 OK = [m for m, v in S["report"]["models"].items() if v.get("instruments") == "OK"]
 rows = [r for m in OK for r in S["rows"][m] if r["main"] and r["defined"]]
@@ -70,10 +73,10 @@ rho = sorted(v["spearman"][0] for v in angle_ce)                                
 assert sum(v["tasks"] for v in angle_ce) == len(one), "(b)'s number and its columns are one population"
 # the ticks mark the tasks with room where cross-entropy is not above T; all but one are NPI constructions
 assert [(r["model"], r["task"]) for r in miss if not npi1(r)] == [("pythia-160m", "sentiment_classification")], "the exceptions"
-W = NIPSW
+W = TEXTW
 PH = 96.0                                                               # the plots' height, (a)'s and (b)'s alike: one log scale
 PY1, PY0 = 36.0, 36.0 + PH                                              # (a)'s plot, top and bottom
-R2 = PY0 + 33.0                                                         # the second row's top
+R2 = PY0 + (-8.0 if CURRENT else 33.0)                                     # the second row's top (current version: no heads, the plots closer)
 PY1B, PY0B = R2 + PY1, R2 + PY1 + PH                                    # (b)'s and (c)'s plot: as far under their heads as (a)'s
 H = 0.0                                                                 # set at the end
 LO, HI = 0.1, 30.0                                                    # (30: Qwen2.5-32B reaches 25.9 T)
@@ -95,8 +98,10 @@ def box(x, y, h=0.75, op=0.55):
             f'stroke-width="{MK["sq_w"]}" stroke-opacity="{op}"/>')
 
 
-def head(x, letter, title, subs, y=9.0):
-    o = T(x, y, letter, 9.0, weight=700) + T(x + 9.5, y, title, FS["title"], weight=600)
+def head(x, letter_, title, subs, y=9.0):
+    if CURRENT:                                                                # the letter alone, on (c)'s first row: the plot's top less
+        return (pend() if letter_ != "a" else "") + pstart(letter_)        # the panel's drawing, on its card
+    o = T(x, y, letter_, 9.0, weight=700) + T(x + 9.5, y, title, FS["title"], weight=600)
     return o + "".join(T(x + 9.5, y + 8.6 + 7.4 * k, t_, FS["sub"], C["muted"]) for k, t_ in enumerate(subs))
 
 
@@ -106,7 +111,8 @@ def yticks(x, vals):
 
 
 # ------------------------------------------------------------------ (a) two losses, one range
-x0, x1 = 22.0, W - 4.0
+WR = W - 12.0 if CURRENT else W                                              # the drawing's right end (current version: inside the cards)
+x0, x1 = 22.0, WR - 4.0
 b += head(0.0, "a", "Two losses, one range",
           [f"cross-entropy ends up at {ce_of_top:.0f}% of the maximum,", f"squared error ends up {sq_med:.1f}% from T (medians)"])
 srt = sorted([r for r in rows if not r["room"]], key=top) + sorted(room, key=top)
@@ -152,11 +158,12 @@ def label_at(cases, Xf, lines, col, v_text, ok, start, v_to):
     return o + L(xm, y_from, xm, Y(vt), col, 0.5), j1
 mx_ = lambda r: max(top(r), ce(r), sq(r))  # noqa: E731
 mn_ = lambda r: min(top(r), ce(r), sq(r))  # noqa: E731
-lab_, jt = label_at(srt, X, ["maximum, out of sample"], C["tgray"], 5.2, lambda r: mx_(r) < 2.9, i0 + 25, top)    # the dashed curve
+lab_, jt = label_at(srt, X, ["maximum effect" if CURRENT else "maximum, out of sample"], C["tgray"], 5.2, lambda r: mx_(r) < 2.9, i0 + 25, top)    # the dashed curve
 b += lab_
-lab_, _ = label_at(srt, X, ["cross-entropy DAS"], C["das"], 5.2, lambda r: mx_(r) < 2.9, jt + 12, 1.75)          # the discs
+lab_, _ = label_at(srt, X, ["DAS, cross-entropy" if CURRENT else "cross-entropy DAS"], C["das"], 5.2, lambda r: mx_(r) < 2.9, jt + 12,
+                   1.75)                                                                                            # the discs
 b += lab_
-lab_, _ = label_at(srt, X, ["squared error, aimed at T"], C["das"], 0.21,
+lab_, _ = label_at(srt, X, ["DAS, squared error aimed at T" if CURRENT else "squared error, aimed at T"], C["das"], 0.21,
                    lambda r: mn_(r) > 0.34, int(0.40 * n), 0.86)                                                    # the squares, under T
 b += lab_
 # the exceptions: the cases with a margin where cross-entropy is not above T, as ticks under the axis
@@ -166,11 +173,15 @@ n_npi = sum(npi1(srt[i]) for i in miss_ids)
 assert len(miss_ids) == len(miss) and n_npi == len(miss) - 1, "the exceptions: all but one negative polarity"
 for i in miss_ids:
     b += L(X(i), PY0 + 1.0, X(i), PY0 + 4.8, C["tgray"], 0.6)
-b += T((x0 + x1) / 2, PY0 + 12.5, f"{len(rows)} model–task cases, ordered by their maximum, those without a margin above T first",
-       FS["axis"], C["muted"], anchor="middle")                                                                     # the order the plot uses
-b += T((x0 + x1) / 2, PY0 + 19.9, f"ticks: the {len(miss)} cases with a margin where cross-entropy is not above T, {n_npi} of them "
-       "negative-polarity constructions", FS["axis"], C["muted"], anchor="middle")
-b += T(6.5, (PY0 + PY1) / 2, "how far the answer moves", FS["axis"], C["muted"], anchor="middle", rotate=-90)
+if CURRENT:                                                                    # the axis named; its counts and the ticks, in the caption
+    b += T((x0 + x1) / 2, PY0 + 12.5, "model–task cases, ordered by their maximum effect", FS["axis"], C["muted"], anchor="middle")
+else:
+    b += T((x0 + x1) / 2, PY0 + 12.5, f"{len(rows)} model–task cases, ordered by their maximum, those without a margin above T first",
+           FS["axis"], C["muted"], anchor="middle")                                                                 # the order the plot uses
+    b += T((x0 + x1) / 2, PY0 + 19.9, f"ticks: the {len(miss)} cases with a margin where cross-entropy is not above T, {n_npi} of them "
+           "negative-polarity constructions", FS["axis"], C["muted"], anchor="middle")
+YLAB = "effect, in T" if CURRENT else "how far the answer moves"
+b += T(6.5, (PY0 + PY1) / 2, YLAB, FS["axis"], C["muted"], anchor="middle", rotate=-90)
 
 # ------------------------------------------------------------------ (b) one angle predicts the top, in (a)'s grammar
 LOB = 0.5                                                               # (b)'s floor: its lowest point is 0.84 T (asserted)
@@ -197,7 +208,7 @@ b += P("M" + " L".join(f"{XB(i):.2f},{Y(r['angle']['P']):.2f}" for i, r in enume
 mxb = lambda r: max(ce(r), ratio_q3 * r["angle"]["P"], r["angle"]["P"])  # noqa: E731
 lab_, _ = label_at(so, XB, ["predicted from θ"], C["tgray"], 9.0, lambda r: mxb(r) < 5.0, int(0.15 * no), lambda r: r["angle"]["P"])
 b += lab_
-lab_, _ = label_at(so, XB, ["cross-entropy DAS"], C["das"], 1.25,                  # under the band, over T: the discs there are under T
+lab_, _ = label_at(so, XB, ["DAS, cross-entropy" if CURRENT else "cross-entropy DAS"], C["das"], 1.25,                  # under the band, over T: the discs there are under T
                    lambda r: (ce(r) > 1.85 or ce(r) < 1.05) and ratio_q1 * r["angle"]["P"] > 1.8, int(0.38 * no),
                    lambda r: ratio_q1 * r["angle"]["P"])
 b += lab_
@@ -205,16 +216,16 @@ b += L(bx0, PY0, bx1, PY0, C["line"], 0.6)
 for a in (60, 75, 85):                                                   # where the ordered angles pass 60, 75, 85 degrees
     k = next(i for i, r in enumerate(so) if angle(r) >= a)
     b += L(XB(k), PY0, XB(k), PY0 + 2.0, C["gray"], 0.5) + T(XB(k), PY0 + 7.4, f"{a}°", FS["tick"], C["gray"], anchor="middle")
-b += T((bx0 + bx1) / 2, PY0 + 15.0, f"{no} cases, ordered by θ", FS["axis"], C["muted"], anchor="middle")
+b += T((bx0 + bx1) / 2, PY0 + 15.0, "cases, ordered by θ" if CURRENT else f"{no} cases, ordered by θ", FS["axis"], C["muted"], anchor="middle")
 b += yticks(bx0 - 3, ((0.5, "0.5"), (1, "T"), (3, "3"), (10, "10")))
-b += T(6.5, (PY0 + PY1) / 2, "how far the answer moves", FS["axis"], C["muted"], anchor="middle", rotate=-90)
+b += T(6.5, (PY0 + PY1) / 2, YLAB, FS["axis"], C["muted"], anchor="middle", rotate=-90)
 
 # ------------------------------------------------------------------ (c) larger models leave more room and go further
 erows = {m: [r for r in S["rows"][m] if r["main"] and r["defined"]] for m in OK}   # main rows: Gemma-2 with its cap
 med_r = {m: float(np.median([ce(r) for r in rs])) for m, rs in erows.items()}
 med_rho = {m: float(np.median([top(r) for r in rs])) for m, rs in erows.items()}
 # a family's sizes are joined, Pythia-160m too: the line draws per-model medians and tests nothing. The test of size within a
-# family (Appendix C.7, experiments/score/score_scale.py) compares three sizes per family, and Pythia-160m lies below them
+# family (arXiv v1, Appendix C.7, experiments/score/score_scale.py) compares three sizes per family, and Pythia-160m lies below them
 GROUPS = (("GPT-2", (("gpt2", "124M"),)), ("SmolLM2", (("SmolLM2-360M", "360M"),)),
           ("Pythia", (("pythia-160m", "160M"), ("pythia-410m", "410M"), ("pythia-1b", "1B"), ("pythia-6.9b", "6.9B"))),
           ("Qwen2.5", (("Qwen2.5-0.5B", "0.5B"), ("Qwen2.5-1.5B", "1.5B"), ("Qwen2.5-7B", "7B"), ("Qwen2.5-32B", "32B"))),
@@ -229,17 +240,17 @@ assert max(max(med_r.values()), max(med_rho.values())) < 4.45, "(c)'s scale: a m
 PY0 = PY0B                                                              # (c): the row's full height
 cx0 = 212.0
 b += head(cx0, "c", "Within a family", ["the largest has a larger margin", "above T and goes further"], y=R2 + 9.0)
-LXc, SX0, SX1 = cx0 + 53.0, cx0 + 58.0, W - 4.0
+LXc, SX0, SX1 = cx0 + 53.0, cx0 + 58.0, WR - 4.0
 SX = linscale(1.0, 4.5, SX0, SX1)                                     # (4.5: Qwen2.5-32B's median top is 4.31)
 GAP = lambda fam, ms: 1.5 if len(ms) > 1 or fam == "SmolLM2" else 0.0  # noqa: E731   (a space after each family, and the singles)
-YC0, YC1 = PY1 - 3.0, PY0 - 3.5                                          # the first and the last row
+YC0, YC1 = PY1 - 3.0 + (10.0 if CURRENT else 0.0), PY0 - 3.5                # the first and the last row (current version: room for the letter)
 nrow = sum(len(ms) for _, ms in GROUPS)
 rh = (YC1 - YC0 - sum(GAP(f, ms) for f, ms in GROUPS[:-1])) / (nrow - 1)   # the row height from the number of models
 ys, y = {}, YC0
 for fam, ms in GROUPS:
     for m, size in ms:
         ys[m] = y; y += rh
-        b += T(LXc, ys[m] + 2.1, PAPER_NAME[m], FS["tick"], C["ink"], anchor="end")   # the name the text and Table 3 use
+        b += T(LXc, ys[m] + 2.1, PAPER_NAME[m], FS["tick"], C["ink"], anchor="end")   # the name the text and arXiv v1, Table 3 use
     y += GAP(fam, ms)
 assert abs(max(ys.values()) - YC1) < 1e-6 and rh >= 5.0, f"(c)'s rows do not fit: row height {rh:.2f}"
 ytop, ybot = min(ys.values()) - rh / 2, max(ys.values()) + rh / 2
@@ -251,25 +262,33 @@ for fam, ms in GROUPS:
         b += P("M" + " L".join(f"{SX(med_rho[m]):.2f},{ys[m]:.2f}" for m, _ in ms), C["tgray"], 0.6, dash="1.6 1.2")
         b += P("M" + " L".join(f"{SX(med_r[m]):.2f},{ys[m]:.2f}" for m, _ in ms), C["das"], 0.9)
 for m, y_ in ys.items():
-    b += f'<circle cx="{SX(med_rho[m]):.2f}" cy="{y_:.2f}" r="1.6" fill="#FFFFFF" stroke="{C["tgray"]}" stroke-width="0.7"/>'
+    b += f'<circle cx="{SX(med_rho[m]):.2f}" cy="{y_:.2f}" r="1.6" fill="{BG if CURRENT else "#FFFFFF"}" stroke="{C["tgray"]}" stroke-width="0.7"/>'
     b += f'<circle cx="{SX(med_r[m]):.2f}" cy="{y_:.2f}" r="1.8" fill="{C["das"]}"/>'
 b += L(SX0, PY0, SX1, PY0, C["line"], 0.6)
 for v, t_ in ((1, "T"), (2, "2"), (3, "3"), (4, "4")):
     b += T(SX(v), PY0 + 7.4, t_, FS["tick"], C["net"] if v == 1 else C["gray"], anchor="middle", weight=700 if v == 1 else 400)
-parts_ = (("median per model:", None), ("cross-entropy DAS", "disc"), ("maximum", "ring"))
+parts_ = (("medians:" if CURRENT else "median per model:", None), ("DAS, cross-entropy" if CURRENT else "cross-entropy DAS", "disc"),
+          ("maximum effect" if CURRENT else "maximum", "ring"))                 # current version: the paper's one term; "medians:", so it fits
+YKEY = PY0 + 15.0
+if CURRENT:                                                                     # an axis title, as (a) and (b) have, saying the scale is
+    XT = "median effect, in T, linear scale"                                 # linear (their log scale would squeeze 1-4.5 T into 25 pt);
+    b += T((SX0 + SX1) / 2, PY0 + 15.0, XT, FS["axis"], C["muted"], anchor="middle")   # the key on the line under it
+    assert (SX0 + SX1) / 2 + tw(XT, FS["axis"]) / 2 < WR - 0.9
+    parts_ = parts_[1:]; YKEY = PY0 + 22.4
 wtot = sum(tw(t_, FS["axis"]) for t_, _ in parts_) + 2 * (4.0 + 3.6 + 3.0)
-xq = min(max(cx0, (SX0 + SX1) / 2 - wtot / 2), W - 1.0 - wtot)            # under the scale, as far as the page allows
+xq = min(max(cx0, (SX0 + SX1) / 2 - wtot / 2), WR - 1.0 - wtot)            # under the scale, as far as the page allows
 for t_, mk in parts_:
     if mk == "disc":
-        xq += 4.0; b += f'<circle cx="{xq + 1.8:.2f}" cy="{PY0 + 13.0:.2f}" r="1.8" fill="{C["das"]}"/>'; xq += 3.6 + 3.0
+        xq += 4.0; b += f'<circle cx="{xq + 1.8:.2f}" cy="{YKEY - 2.0:.2f}" r="1.8" fill="{C["das"]}"/>'; xq += 3.6 + 3.0
     elif mk == "ring":
-        xq += 4.0; b += f'<circle cx="{xq + 1.8:.2f}" cy="{PY0 + 13.0:.2f}" r="1.6" fill="#FFFFFF" stroke="{C["tgray"]}" stroke-width="0.7"/>'; xq += 3.6 + 3.0
-    b += T(xq, PY0 + 15.0, t_, FS["axis"], C["muted"]); xq += tw(t_, FS["axis"])
-assert xq < W - 0.9 and xq - wtot >= cx0 - 0.1, "(c)'s axis title runs off its panel"
+        xq += 4.0; b += f'<circle cx="{xq + 1.8:.2f}" cy="{YKEY - 2.0:.2f}" r="1.6" fill="{BG if CURRENT else "#FFFFFF"}" stroke="{C["tgray"]}" stroke-width="0.7"/>'; xq += 3.6 + 3.0
+    b += T(xq, YKEY, t_, FS["axis"], C["muted"]); xq += tw(t_, FS["axis"])
+assert xq < WR - 0.9 and xq - wtot >= cx0 - 0.1, "(c)'s axis title runs off its panel"
 
 # ------------------------------------------------------------------ no key: every mark is named where it is drawn
-H = PY0B + 20.0
-render("fig_readout", W, H, b, OUT)
+H = PY0B + (28.0 if CURRENT else 20.0)                                       # current version: (c)'s key on a second line
+b += pend()
+render("fig_readout", W, H, b, OUT, cards_=dict(rows=[["a"], ["b", "c"]], below_letter=("c",)) if CURRENT else None)
 print(f"fig_readout: {len(rows)} tasks in {len(OK)} models; ce above T in {len(above)}/{len(room)} with room, others {len(miss)} "
       f"(one-directional NPI but Pythia-160m's sentiment classification); squared error median {sq_med:.1f}% from T, middle half {sq_q1:.3f}-{sq_q3:.3f} T; one-question "
       f"{len(one)}, rank correlation with DAS {rho[0]:.3f}-{rho[-1]:.3f} per model, DAS over the prediction's middle half {ratio_q1:.3f}-{ratio_q3:.3f}")

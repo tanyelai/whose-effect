@@ -1,4 +1,4 @@
-"""The two tables of size within a family (tab:scale and tab:scalesources, in Appendix C.7), from experiments/results/score_scale.json.
+"""The two tables of size within a family (tab:scale and tab:scalesources, in arXiv v1, Appendix C.7), from experiments/results/score_scale.json.
 
 The first table, the tests per family, one row per step: the median over the family's common tasks of the per-task change
 from the smallest size to the middle one (s1->s2) and to the largest (s1->s3), and Qwen2.5's step from 7B to 32B, for the room
@@ -15,7 +15,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = Path(next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--out=")), ROOT / "paper/sections/tab_scale.tex"))
+OUT = Path(next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--out=")), ROOT / "build/tables-v1/tab_scale.tex"))
+OUT.parent.mkdir(parents=True, exist_ok=True)
 S = json.load(open(ROOT / "experiments/results/score_scale.json"))["families"]
 FAM = (("Pythia", ("410m", "1b", "6.9b")), ("Qwen2.5", ("0.5B", "1.5B", "7B")), ("Llama", ("3.2-1B", "3.2-3B", "3.1-8B")))
 

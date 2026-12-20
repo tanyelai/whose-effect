@@ -3,7 +3,7 @@ on simulated data. Synthetic data only (no model, no outputs of the runs); exits
 The scorer reads the readout's counts without a minimum number of clusters: a ratio of means with the bias-reduced cluster
 variance CR2 and Student's t on G* - 1 degrees of freedom (G* the effective number of clusters), under the mirror and the
 sentence clusters, and for RAVEL also a two-way interval by the entity of each value (ratio_twoway, which experiments/lib/ravel_twoway.py
-uses for the readout's RAVEL counts; Appendix B.4). It reads the excess (output key excess: cross-entropy DAS above T where there is
+uses for the readout's RAVEL counts; arXiv v1, Appendix B.4). It reads the excess (output key excess: cross-entropy DAS above T where there is
 room) and cross-entropy above the squared error (objective).
 Planted, in one model: a task with 50 mirror clusters and DAS at 1.5 T (above under both clusterings); a task with 10 clusters,
 which score_readout.py's 20-cluster rule leaves undefined, with DAS at 1.5 T (defined and above here, named as a change); a

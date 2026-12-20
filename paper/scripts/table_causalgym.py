@@ -9,7 +9,7 @@ tasks per size; the three smallest sizes publish one probe. Against vanilla, a s
 tables' rounding: every published value has two decimals, so each is known to +-0.005 and a difference of two to +-0.01; with
 d the difference in hundredths, "above" is d >= 2 and "below" d <= -2 (the reference 1 is the network's own interchange). A
 sensitivity keeps only the entries with vanilla >= 0.5. Also written: the selectivity ratio (DAS's selectivity over
-vanilla's, Section 7.1) and the mean difference over vanilla on the ten aligned tasks and on the other 19 (Appendix E.2).
+vanilla's, Section 7.1) and the mean difference over vanilla on the ten aligned tasks and on the other 19 (arXiv v1, Appendix E.2).
 Usage: python -I paper/scripts/table_causalgym.py <repo root>
 """
 import json
@@ -69,7 +69,7 @@ assert [s for s, v in zip(SIZES, seld) if v > 1] == ["14m", "31m"], "appendix.te
 assert all(x == 1 for x in A["das_al"]), "published.tex: DAS above vanilla on all the ten tasks' entries"
 das_med = [m[0] for m in A["med"]["DAS"]]; fdas_med = [m[0] for m in F["med"]["DAS"]]
 up = lambda xs: sum(x == 1 for x in xs)  # noqa: E731
-# the mean difference over vanilla per size, median over the ten tasks and over the 19 (Appendix E.2): the
+# the mean difference over vanilla per size, median over the ten tasks and over the 19 (arXiv v1, Appendix E.2): the
 # printed ranges hold with or without the entries whose vanilla is below 0.5
 r2 = lambda xs: (f"{min(xs):.2f}", f"{max(xs):.2f}")  # noqa: E731
 assert r2(mean_al) == r2(mean_al_f) and r2(mean_ot) == r2(mean_ot_f), "appendix.tex: the same range with or without vanilla < 0.5"
@@ -83,7 +83,7 @@ mac = dict(cgDasMedLo=f"{min(das_med):.1f}", cgDasMedHi=f"{max(das_med):.1f}", c
            cgMeanAlLo=r2(mean_al)[0], cgMeanAlHi=r2(mean_al)[1], cgMeanOtLo=r2(mean_ot)[0], cgMeanOtHi=r2(mean_ot)[1])
 tex = [r"\begin{table}[tbp]",
        r"  \caption{\textbf{CausalGym's published scores divided by the score of its vanilla intervention} (whole-state patching scored in",
-       r"  the same way, in the same units). The scores come from CausalGym's per-size tables \citep[App.~E.2]{arora2024}.",
+       r"  the same way, in the same units). The scores come from CausalGym's per-size tables \citep[arXiv v1, App.~E.2]{arora2024}.",
        r"  The table gives medians over its 29 tasks at all nine published sizes. Of its seven methods, the probe has two settings,",
        r"  and the three smallest sizes publish only one of them (--). The last row gives the number of tasks per size in which DAS",
        r"  lies above vanilla beyond the rounding of the tables. Every value has two decimals, so a difference is known to",

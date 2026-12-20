@@ -53,7 +53,7 @@ def readings(J1, Z1, J2, Z2, C, exclude):
 
 per_map, groups = {}, {}
 for key, rec in S["maps"].items():
-    if not rec["instruments"]:
+    if not rec["instruments"] or not rec["enters"]:                       # the scorer's entry rule (Section 4)
         continue
     m, t = key.split("/")
     J1, Z1, J2, Z2 = ns["load"](m, t)

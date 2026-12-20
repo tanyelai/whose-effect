@@ -10,7 +10,7 @@ For a symmetric linear map `T` on a finite-dimensional real inner product space,
 `λ₀ ≥ λ₁ ≥ … ≥ λ_{n-1}` (Mathlib numbers them from 0 in decreasing order, so `λ₀` and `λ_{n-1}` are the paper's `λ₁`
 and `λ_D`), the Rayleigh form `⟪d, T d⟫` over unit vectors `d` takes exactly the values in `[λ_{n-1}, λ₀]` (dimension
 at least 2 for the "every value" part).
-This is Theorem 5(i) of the paper once `T` is the first-order effect matrix `M` (see `Paper.Range`).
+This is Theorem 2(i) of the paper once `T` is the first-order effect matrix `M` (see `Paper.Range`).
 -/
 
 namespace Paper
@@ -110,7 +110,7 @@ theorem rayleigh_arc (i j : Fin n) (hij : i ≠ j) (t : ℝ) :
       hji0]
     ring
 
-/-- **Theorem 5(i), range part.** In dimension at least 2 the Rayleigh form on the unit sphere takes exactly the
+/-- **Theorem 2(i), range part.** In dimension at least 2 the Rayleigh form on the unit sphere takes exactly the
 values between the bottom and the top eigenvalue. -/
 theorem rayleigh_range (h2 : 2 ≤ n) :
     {r | ∃ d : E, ‖d‖ = 1 ∧ ⟪d, T d⟫ = r} =

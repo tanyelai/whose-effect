@@ -15,7 +15,7 @@ Tigges et al.'s own procedure, rebuilt from their repository (curt-tigges/elicit
   patching  at one layer, corrupt + ((clean - corrupt) . d) d at (E1) the ADJ and VRB positions and (E2) every position;
             100 * (patched - corrupted) / (clean - corrupted) on simple_test.
   reference the network's own interchange at the same positions (E2: exactly 100%, the positive control).
-Layer L is the input to block L (Hugging Face hidden_states[L]); L = NL is the last block's raw output. Table 10 numbers this
+Layer L is the input to block L (Hugging Face hidden_states[L]); L = NL is the last block's raw output. arXiv v1, Table 10 numbers this
 layer L (the blocks before the state); elsewhere the paper numbers it L - 1.
 How this script runs it:
   - the family layer (owneffect.families): the blocks and the readout (final norm, unembedding, and Gemma-2's soft-capping)

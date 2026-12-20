@@ -4,9 +4,9 @@ set_option linter.style.header false
 set_option linter.style.longLine false
 
 /-!
-# Appendix A.5: where the per-pair squared error is minimised
+# Appendix A.13: where the per-pair squared error is minimised
 
-The example of `counterexample_sq_error` (Appendix A.5, "A per-pair squared error can miss `T`"): orthonormal
+The example of `counterexample_sq_error` (Appendix A.13, "A per-pair squared error can miss `T`"): orthonormal
 `e₀, e₁, e₂` (the paper's `e₁, e₂, e₃`), two pairs `w₁ = e₀, Δ₁ = e₀ + 3e₁` and `w₂ = Δ₂ = e₂`, weights `1/2`, per-pair
 effects `Tᵢ = 1`, target `T = 1`. That theorem shows the per-pair squared error `½ ∑ (eᵢ(d) - 1)²` is not minimised
 where the mean effect is `T`. The theorems below find the minimum exactly.
@@ -24,7 +24,7 @@ In the coordinates `x = ⟪e₀, d⟫`, `y = ⟪e₁, d⟫`, `z = ⟪e₂, d⟫`
 
 In closed form, `m* = (160 - 9√10)/185` and the minimum is `(30 - 4√10)/185` (`sq_error_closed_forms`).
 
-The contrast (Appendix A.5, "Objectives aimed at a target"): when every pair reads the output along one direction, the same loss
+The contrast (Appendix A.13, "Objectives aimed at a target"): when every pair reads the output along one direction, the same loss
 reaches `0`, and every minimiser has mean effect exactly `T` (`sq_error_shared_readout`).
 -/
 
@@ -288,7 +288,7 @@ section SharedReadout
 
 variable {ι : Type*} [Fintype ι]
 
-/-- **The per-pair squared error hits `T` when one readout direction serves every pair** (Appendix A.5, "Objectives
+/-- **The per-pair squared error hits `T` when one readout direction serves every pair** (Appendix A.13, "Objectives
 aimed at a target"). If every pair reads the output along a multiple of one direction, `w i = c i • w̄` with `w̄ ≠ 0` (as the log odds
 of the same two labels do under a readout linear in the state), the unit `w̄/‖w̄‖` reproduces every pair's first-order
 effect, so the loss reaches `0`; with positive weights, every unit `d` that minimises it reproduces each pair's own

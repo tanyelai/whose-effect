@@ -8,7 +8,7 @@ set_option linter.style.longLine false
 
 For vectors `a`, `b` of a real inner product space and a unit vector `d`,
 `⟪a, d⟫ ⟪d, b⟫ ≤ (⟪a, b⟫ + ‖a‖ ‖b‖) / 2`, with equality at the bisector of `a/‖a‖` and `b/‖b‖`.
-This is the core of Theorem 5(iv), Proposition 7 and Proposition 8(i) of the paper.
+This is the core of Theorem 2(iv), Proposition 3 and Proposition 7 of the paper.
 -/
 
 namespace Paper

@@ -46,7 +46,7 @@ assert all(v[0] > 1 for v in sN.values()), "the whole lead lies beyond the netwo
 _ntr, _nte, _nsame = {}, {}, {}
 for k, v in S["maps"].items():
     m = k.split("/")[0]; p_ = v["primary"]
-    if m not in MODELS:
+    if m not in MODELS or not v["enters"]:                                 # the scorer's entry rule (Section 4)
         continue
     a = _ntr.setdefault(m, [0.0, 0.0]); b = _nte.setdefault(m, [0.0, 0.0]); b[1] += p_["X"]["pt"]
     if p_["N"] and p_["N"]["pt"] is not None:
@@ -62,52 +62,10 @@ mac["cgmSNtrlo"], mac["cgmSNtrhi"] = f2(min(_str)), f2(max(_str))
 # maps the share with the test-chosen context is never above the training one's (asserted)
 _ssm = [_nsame[m][0] / _nsame[m][1] for m in MODELS]
 mac["cgmSNsamelo"], mac["cgmSNsamehi"] = f2(min(_ssm)), f2(max(_ssm))
-# Table 8's largest share, Pythia-160m's, rests on the one task whose T is near zero: the share without it, in percent as drawn
-assert max(sN, key=lambda m: sN[m][0]) == "pythia-160m"
-mac["cgmSNpOneSixty"] = f"{100 * sN['pythia-160m'][0]:.0f}"
-mac["cgmSNpOneSixtySame"] = f"{100 * _nsame['pythia-160m'][0] / _nsame['pythia-160m'][1]:.0f}"
 assert all(_nsame[m][0] / _nsame[m][1] <= _ntr[m][0] / _ntr[m][1] + 1e-12 for m in MODELS), "a higher G* leaves a smaller share"
-# s_off per model: the models where it is small but above zero, the models whose s_off interval lies above 0, and
-# Qwen2.5-0.5B's and the pooled share in the scorer's form and in the strict form (only where DAS also lies significantly
-# above G*)
-so = {m: S["models"][m]["s_off"] for m in MODELS}
-small = [m for m in MODELS if 0 < so[m][0] < 0.025]
-assert small == ["gpt2", "pythia-410m", "pythia-1b", "SmolLM2-360M"], small
-mac["cgmSoffSmallMax"] = f2(max(so[m][0] for m in small))
-mac["cgmSoffHolds"] = str(sum(S["models"][m]["s_off_above_0"] for m in MODELS))
-assert [m for m in MODELS if not S["models"][m]["s_off_above_0"]] == ["pythia-160m"]
-q = so["Qwen2.5-0.5B"]; qs = P["models"]["Qwen2.5-0.5B"]["off_lead_above_gstar"]
-mac["cgmSoffQwen"], mac["cgmSoffQwenStrict"] = f2(q[0]), f2(qs[0])
-pr, ps = P["pooled"]["off_lead"], P["pooled"]["off_lead_above_gstar"]
-assert abs(pr[0] - S["pooled"]["s_off"][0]) < 1e-9
-mac["cgmSoffPooled"], mac["cgmSoffPooledLo"], mac["cgmSoffPooledHi"] = f2(pr[0]), f2(pr[1]), f2(pr[2])
-mac["cgmSoffPooledStrict"], mac["cgmSoffPooledStrictLo"], mac["cgmSoffPooledStrictHi"] = f2(ps[0]), f2(ps[1]), f2(ps[2])
-# the task that dominates Qwen2.5-0.5B's off-route share in the scorer's form and has none in the strict form: its T, and the
-# same task's T in Pythia-160m (below zero); then the median share of DAS's excess that freezing attention removes, per model
-fg = P["per_map"]["Qwen2.5-0.5B/filler_gap_embed_4"]
-assert fg["off_lead"] > 0.9 * sum(v["off_lead"] for k, v in P["per_map"].items() if k.startswith("Qwen2.5-0.5B/")) and fg["off_lead_above_gstar"] == 0
-Zq = np.load(ROOT / "experiments/results/inside/inside_Qwen2.5-0.5B_filler_gap_embed_4.npz")
-mac["cgmQwenFgT"] = f2(float(Zq["T"].mean()))
-Zp = np.load(ROOT / "experiments/results/inside/inside_pythia-160m_filler_gap_embed_4.npz")
-mac["cgmPythiaFgT"] = f2(float(Zp["T"].mean()))
-assert float(Zp["T"].mean()) < 0
-# shares are sums over a model's maps in units of each map's T, so a map with a small T weighs heavily; filler_gap_embed_4 has
-# the smallest T in every model. The share at cells where G* is not above zero without that task (Qwen2.5-0.5B's and pooled), the
-# part of Qwen2.5-0.5B's share it holds, and the per-map summaries the T-weighting does not touch: the median share beyond G*
-# per model and the share where G* is not above zero (median 0 in every model; its mean per model)
-PM = P["per_map"]
-def _off(keys):
-    return sum(PM[k]["off_lead"] for k in keys) / sum(PM[k]["X"] for k in keys)
-_qk = [k for k in PM if k.startswith("Qwen2.5-0.5B/")]
-assert abs(_off(_qk) - so["Qwen2.5-0.5B"][0]) < 1e-9 and abs(_off(list(PM)) - pr[0]) < 1e-9, "the per-map sums give the scorer's shares"
-_nofg = lambda ks: [k for k in ks if not k.endswith("/filler_gap_embed_4")]  # noqa: E731
-mac["cgmSoffQwenNoFg"], mac["cgmSoffPooledNoFg"] = f2(_off(_nofg(_qk))), f2(_off(_nofg(list(PM))))
-mac["cgmQwenFgPart"] = f2(PM["Qwen2.5-0.5B/filler_gap_embed_4"]["off_lead"] / sum(PM[k]["X"] for k in _qk))
-_pmN = {m: np.median([PM[k]["N"] / PM[k]["X"] for k in PM if k.startswith(m + "/") and PM[k]["X"] > 0]) for m in MODELS}
-_pmO = {m: [PM[k]["off_lead"] / PM[k]["X"] for k in PM if k.startswith(m + "/") and PM[k]["X"] > 0] for m in MODELS}
-assert all(np.median(v) == 0 for v in _pmO.values()), "per map, the share where G* is not above zero has median 0"
-mac["cgmMapBeyondLo"], mac["cgmMapBeyondHi"] = f2(min(_pmN.values())), f2(max(_pmN.values()))
-mac["cgmMapOffMeanLo"], mac["cgmMapOffMeanHi"] = f"{min(np.mean(v) for v in _pmO.values()):.3f}", f"{max(np.mean(v) for v in _pmO.values()):.3f}"
+# (arXiv v1's off-route shares of the lead, its App. E.1, are left out: with the entry rule applied, the map that drove them,
+# filler_gap_embed_4 with T not above zero, no longer enters; the current paper does not report them)
+so = {m: S["models"][m]["s_off"] for m in MODELS}                          # the per-model table's off-route column
 att = {m: S["models"][m]["through_attention_median"] for m in MODELS}
 mac["cgmAttLo"], mac["cgmAttHi"] = f2(min(att.values())), f2(max(att.values()))
 
@@ -124,7 +82,7 @@ al = S["published_figure"]["alignment_pythia_1b_npi"]
 assert al["aligned"]
 mac["cgmPubRho"], mac["cgmPubRhoShift"] = f2(al["no_shift"]), f2(max(al["ours_one_later"], al["ours_one_earlier"]))
 
-# ---- Pythia-1b's negative-polarity map (Section 7.1 and App. E.1, "How the route test reads CausalGym's map", and fig:atlas):
+# ---- Pythia-1b's negative-polarity map (Section 7.1 and arXiv v1, App. E.1, "How the route test reads CausalGym's map", and fig:atlas):
 # the aggregate against the published one, and the licensor row, the paper's layers 0 to the last where DAS's best region is
 # the licensor (region 1)
 npi = S["maps"]["pythia-1b/npi_any_subj-relc"]["primary"]

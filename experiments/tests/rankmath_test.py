@@ -1,6 +1,6 @@
 """Tests experiments/lib/rankmath.py on cases with known answers. Synthetic data only (no model, no outputs of the runs); exits 1 on a
 failure.
-rankmath.py is the arithmetic of the rank sweep at the readout (experiments/scripts/readout_rank.py; App. A.3): Ky Fan sums K_k of M on
+rankmath.py is the arithmetic of the rank sweep at the readout (experiments/scripts/readout_rank.py; App. A.11): Ky Fan sums K_k of M on
 each resample, rank-k bases and patched states, first-order values and subspace overlaps. Checks:
 - the resampled Ky Fan sums equal a brute-force eigendecomposition of each resampled M (when [W; Delta] spans less than the
   whole space and when it spans all of it), at every rank including D - 1 and D;
@@ -9,7 +9,7 @@ each resample, rank-k bases and patched states, first-order values and subspace 
 - the patched states match their formulas at k = 1, 5 and D - 1, and the whole space gives h_s;
 - with a linear readout the exact effect of every rank-k interchange equals its first-order value;
 - bases are orthonormal;
-- under one shared direction (w_i = c_i w-bar) every K_k with k < D equals lambda_1 and K_D equals tr M (App. A.3: a larger
+- under one shared direction (w_i = c_i w-bar) every K_k with k < D equals lambda_1 and K_D equals tr M (App. A.11: a larger
   rank does not raise the top);
 - the overlap of a subspace with itself is 1 and with an orthogonal subspace 0.
 Usage: python -I experiments/tests/rankmath_test.py

@@ -4,7 +4,7 @@ set_option linter.style.header false
 set_option linter.style.longLine false
 
 /-!
-# Theorem 5(iii) and Appendix A.3: rank-`k` interchanges (Ky Fan's maximum principle)
+# Theorem 2(iii): rank-`k` interchanges (Ky Fan's maximum principle)
 
 A rank-`k` interchange along an orthonormal family `q₁, …, q_k` patches `∑ₗ ⟪qₗ, Δᵢ⟫ qₗ` (that is, `P Pᵀ Δᵢ`). Its mean
 first-order effect is `∑ₗ ⟪qₗ, M qₗ⟫ = tr(Pᵀ M P)`, which lies between the sum of the `k` smallest and the sum of the `k`
@@ -110,7 +110,7 @@ theorem kyfan_lower {k : ℕ} (hk : k ≤ n) (q : Fin k → E) (hq : Orthonormal
 
 variable {ι : Type*} [Fintype ι]
 
-/-- **Theorem 5(iii).** The mean first-order effect of the rank-`k` interchange along an orthonormal family is
+/-- **Theorem 2(iii).** The mean first-order effect of the rank-`k` interchange along an orthonormal family is
 `tr(Pᵀ M P) = ∑ₗ ⟪qₗ, M qₗ⟫`, and it lies between the sum of the `k` smallest and the sum of the `k` largest
 eigenvalues of `M`. -/
 theorem rank_k_effect {k : ℕ} (hk : k ≤ n) (p : ι → ℝ) (w Δ : ι → E) (q : Fin k → E) (hq : Orthonormal ℝ q) :

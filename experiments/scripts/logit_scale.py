@@ -1,4 +1,4 @@
-"""The logits' scale per model, which sets the instruments' float32 tolerance (experiments/lib/instrument_tol.py; App. C.1,
+"""The logits' scale per model, which sets the instruments' float32 tolerance (experiments/lib/instrument_tol.py; arXiv v1, App. C.1,
 "Instruments").
 
 Inference only, in the paper's precision (float32, TF32 off, eager attention), on test inputs of the readout's data: CausalGym's

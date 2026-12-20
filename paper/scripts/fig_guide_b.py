@@ -13,7 +13,10 @@ paper's: DAS above G by per-cell intervals after false-discovery control over th
 q = 0.025, experiments/results/inside_sets/small_all.json's above_own_G), for this map and for all maps (inCeAboveG of inLive,
 asserted). Off-route cells are not drawn as a class: in this sentence DAS's effect there is below 0.05 T. Every number is a mean
 over the task's 100 test pairs, over T; DAS is the mean of its three trained runs.
-Usage: python -I paper/scripts/fig_guide_b.py [--out=<dir>]
+Usage: python -I paper/scripts/fig_guide_b.py [--out=<dir>] [--current]
+--current: the current version's figure, in svgfig's one system for all figures (no titles; bold lowercase panel letters; short
+labels in the paper's vocabulary; the canvas fitted to the drawing), into paper/figures unless --out says otherwise (without --current, the arXiv v1 figure, into build/figures-v1);
+without it, arXiv v1's figure, unchanged.
 """
 import json
 import re
@@ -25,9 +28,9 @@ import figdata  # noqa: E402
 sys.path.insert(0, str(figdata.ROOT / "experiments/lib"))
 from guidedata import map_cells  # noqa: E402
 from measure import bh  # noqa: E402
-from svgfig import C, FS, L, NIPSW, P, R, T, arrows, circ, render, tw  # noqa: E402
+from svgfig import CURRENT, NODE, C, FS, L, TEXTW, P, R, T, arrows, circ, path, pend, pstart, render, state, tw  # noqa: E402
 
-OUT = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--out=")), str(figdata.ROOT / "paper/figures"))
+OUT = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--out=")), str(figdata.ROOT / ("paper/figures" if CURRENT else "build/figures-v1")))
 MODEL, TASK = "Qwen2.5-0.5B", "sentiment_movie"
 cells, _, LAYS, _ = map_cells(MODEL, TASK)
 RO = max(LAYS)
@@ -57,10 +60,12 @@ row = json.load(open(figdata.ROOT / f"experiments/data/{MODEL}/sentiment_templat
 wb = [w.replace("<|endoftext|>", "").replace("\n", "").strip() for w in row["base"]]
 ws = [w.replace("<|endoftext|>", "").replace("\n", "").strip() for w in row["src"]]
 
-W = NIPSW
+W = TEXTW
 FN = FS["axis"]
 mm = lambda v: f"{v:.2f}"  # noqa: E731
 def stepmark(x, y, n, title):
+    if CURRENT:                                                                 # a letter where the title was; the caption has the title
+        return (pend() if n > 1 else "") + pstart("ab"[n - 1])          # the step's drawing, on its card
     return circ(x + 6, y - 2.4, 5.0, C["ink"]) + T(x + 6, y, str(n), FN, C["paper"], anchor="middle", weight=700) + \
         T(x + 14.5, y, title, FS["title"], weight=600)
 def bars(x0, y, tpt, g, d, hb=3.2):
@@ -72,43 +77,68 @@ def dividers(cx, cy, bw, bh, col, seg=5):
                      cap="butt") for k in range(1, seg))
 
 b = arrows(("ag", C["gray"]), size=4.2)
-b += T(0, 10, "Inside the network: where whole-state patching moves the answer, and what DAS reports there", FS["letter"], weight=600)
 NLAY = RO                                                                  # the code's readout index: the model's number of blocks
-b += T(0, 19.6, f"{MODEL} on the same movie review, every second of its {NLAY} layers; every number is a mean over the task's 100 "
-       "test pairs", FS["sub"], C["muted"])
+if not CURRENT:                                                                # the current version: the caption states it
+    b += T(0, 10, "Inside the network: where whole-state patching moves the answer, and what DAS reports there", FS["letter"], weight=600)
+    b += T(0, 19.6, f"{MODEL} on the same movie review, every second of its {NLAY} layers; every number is a mean over the task's 100 "
+           "test pairs", FS["sub"], C["muted"])
 
 # ---- 1: one cell, patched two ways, on the answer's scale
 Y1 = 38.0
 TT1 = f"At one cell, the whole state moves the answer {mm(G(11, 3))} T, and DAS's direction {mm(D(11, 3))} T"
 assert tw(TT1, FS["title"], 600) < W - 15, TT1
 b += stepmark(0, Y1, 1, TT1)
-b += T(14.5, Y1 + 8.6, "the verb at layer 10, patched two ways: all of its state, or only its part along DAS's direction",
-       FS["sub"], C["muted"])
+if not CURRENT:
+    b += T(14.5, Y1 + 8.6, "the verb at layer 10, patched two ways: all of its state, or only its part along DAS's direction",
+           FS["sub"], C["muted"])
 BW, BHX = 13.0, 5.6                                                         # the four words the map patches, and three layers
 WORDS = [wb[1], wb[2].split()[-1], wb[3], wb[4].split()[-1]]                # each region's last word: sweet, I, cherished, is
 assert WORDS == ["sweet", "I", "cherished", "is"], WORDS
 nxs = [40.0, 64.0, 94.0, 134.0]                                              # "is" set apart: the words before it are not drawn
-NY = Y1 + 20
+NY = Y1 + (10 if CURRENT else 20)                                              # current version: no subtitle over the network
 LROWS = [("readout", RO), ("layer 22", 23), ("layer 10", 11), ("layer 0", 1)]
 nys = {code: NY + k * 10.5 for k, (_, code) in enumerate(LROWS)}
-for i, cx in enumerate(nxs):                                                # dotted: the layers between are not drawn
-    b += L(cx, nys[RO] if i == 3 else nys[23], cx, nys[1], C["grayl"], 0.6, dash="0.6 1.6")
 HI = (2, 11)                                                                # the verb at layer 10
-for lab, code in LROWS:
-    b += T(nxs[0] - BW / 2 - 4, nys[code] + 2.1, lab, FS["tick"], C["muted"], anchor="end")
-    for i, cx in enumerate(nxs):
-        if code == RO and i != 3:
-            continue
-        on = (i, code) == HI
-        b += R(cx - BW / 2, nys[code] - BHX / 2, BW, BHX, C["paper"], r=1.2, stroke=C["ink"] if on else C["grayl"], sw=0.9 if on else 0.45)
-        b += dividers(cx, nys[code], BW, BHX, C["gray"] if on else C["grayl"])
+if CURRENT:                                                                     # Figure 2's language: states as dots, paths as grey lines
+    LC = [code for _, code in LROWS][::-1]                                   # layer 0, 10, 22, then the readout
+    for lo, hi in zip(LC[:-2], LC[1:-1]):
+        for i in range(4):
+            for j in range(i, 4):
+                b += path(nxs[i], nys[lo], nxs[j], nys[hi], residual=i == j)
+    for i in range(4):                                                       # the readout attends to every position below it
+        b += path(nxs[i], nys[23], nxs[3], nys[RO], residual=i == 3)
+    for lab, code in LROWS:
+        b += T(nxs[0] - NODE["r"] - 5, nys[code] + 2.1, lab, FS["tick"], C["muted"], anchor="end")
+        for i, cx in enumerate(nxs):
+            if code == RO and i != 3:
+                continue
+            b += state(cx, nys[code], "patched" if (i, code) == HI else "base", "ink")   # the cell, patched both ways: ink
+    BW, BHX = 2 * NODE["r"], 2 * NODE["r"]                                   # a state's extent, for the arch below
+else:
+    for i, cx in enumerate(nxs):                                            # dotted: the layers between are not drawn
+        b += L(cx, nys[RO] if i == 3 else nys[23], cx, nys[1], C["grayl"], 0.6, dash="0.6 1.6")
+    for lab, code in LROWS:
+        b += T(nxs[0] - BW / 2 - 4, nys[code] + 2.1, lab, FS["tick"], C["muted"], anchor="end")
+        for i, cx in enumerate(nxs):
+            if code == RO and i != 3:
+                continue
+            on = (i, code) == HI
+            b += R(cx - BW / 2, nys[code] - BHX / 2, BW, BHX, C["paper"], r=1.2, stroke=C["ink"] if on else C["grayl"], sw=0.9 if on else 0.45)
+            b += dividers(cx, nys[code], BW, BHX, C["gray"] if on else C["grayl"])
 yw = nys[1] + 11.5
 for i, w in enumerate(WORDS):
     b += T(nxs[i], yw, w, FS["tick"], C["ink"], anchor="middle", weight=600)
+for i in ((0, 2) if CURRENT else ()):                                           # current version: the source run's words under the changed ones
+    b += T(nxs[i], yw + 8.0, ws[i + 1].strip(), FS["tick"], C["net"], anchor="middle", weight=600)
 b += T((nxs[2] + nxs[3]) / 2 + 4, yw, "\u2026", FS["tick"], C["muted"], anchor="middle")
 b += T(nxs[0] - 17, yw, "\u2026", FS["tick"], C["muted"], anchor="middle")
 AX0, AX1, GMAX = 172.0, 390.0, 3.25
 TP1 = (AX1 - AX0) / GMAX
+BWm, GAPB = 9.0, 2.0                                                         # step 2's state box and its gap to the moves
+TP, GUT, GX = 36.0, 22.0, 36.0                                               # step 2's T in points, the gutter after T, the labels' edge
+if CURRENT:                                                                     # one scale in both steps: T is step 2's 36 pt, and step 1's
+    AX0 = GX + 4 + 2 * (BWm + GAPB + TP + GUT) + BWm + GAPB                  # 0 sits over the same cell's 0 in step 2 (the verb's column;
+    TP1, AX1 = TP, AX0 + TP * GMAX                                           # the cards share one horizontal shift)
 yb = nys[HI[1]]                                                             # the bars level with the patched cell
 # from the patched cell to its bars, arching over the last word's state at the same layer (a straight arrow would run through it)
 xs_, xe_ = nxs[HI[0]] + BW / 2 + 3, AX0 - 7
@@ -118,10 +148,14 @@ hc_ = (BHX / 2 + 2.0) / (2 * t_ * (1 - t_))                                  # t
 b += P(f"M{xs_:.2f},{yb:.2f} Q{(xs_ + xe_) / 2:.2f},{yb - hc_:.2f} {xe_:.2f},{yb:.2f}", C["gray"], 0.7, marker="ag")
 assert hc_ / 2 < 10.5 - BHX / 2 - 1.0, "the arch reaches the next row's boxes"                # rows 10.5 pt apart
 b += bars(AX0, yb, TP1, G(11, 3), D(11, 3), hb=4.0)
-LB1 = f"whole-state patch: G = {mm(G(11, 3))} T"
-LO1 = f"DAS's patch: {mm(D(11, 3))} T"
-b += T(AX0, yb - 7.4, LB1, FN, C["net"], weight=600)
-b += T(AX0 + TP1 * D(11, 3) + 3.5, yb + 4.9, LO1, FN, C["das"], weight=600)
+LB1 = f"whole-state patching: G = {mm(G(11, 3))} T" if CURRENT else f"whole-state patch: G = {mm(G(11, 3))} T"
+LO1 = f"DAS, cross-entropy: {mm(D(11, 3))} T" if CURRENT else f"DAS's patch: {mm(D(11, 3))} T"
+if CURRENT:                                                                     # each value to the right of its bar, as step 2's numbers
+    b += T(AX0 + TP1 * G(11, 3) + 2.5, yb - 1.85, LB1, FN, C["net"], weight=600)
+    b += T(AX0 + TP1 * D(11, 3) + 2.5, yb + 5.15, LO1, FN, C["das"], weight=600)
+else:
+    b += T(AX0, yb - 7.4, LB1, FN, C["net"], weight=600)
+    b += T(AX0 + TP1 * D(11, 3) + 3.5, yb + 4.9, LO1, FN, C["das"], weight=600)
 ya = yb + 11.0
 b += L(AX0, ya, AX1, ya, C["grayl"], 1.0)
 for t, txt in ((0, "0"), (1, "T"), (2, "2T"), (3, "3T")):
@@ -129,24 +163,27 @@ for t, txt in ((0, "0"), (1, "T"), (2, "2T"), (3, "3T")):
     b += T(AX0 + TP1 * t, ya + 8.6, txt, FS["tick"], C["ink"] if t == 1 else C["muted"], anchor="middle", weight=600 if t == 1 else 400)
 
 # ---- 2: every cell: the map is fig:guidea's network, each state box with its two moves beside it
-Y2 = max(yw, ya + 8.6) + 20
+Y2 = max(yw, ya + 8.6) + (16 if CURRENT else 20)
 TT2 = "At almost every cell, DAS moves the answer further than the whole state"
 b += stepmark(0, Y2, 2, TT2)
 SUB_O = (f"significantly further at {N_ABOVE} of the {N_MAP} cells here, and at {fmt(ALL_ABOVE)} of the {fmt(ALL_LIVE)} "
          "cells of all maps in six models")
 assert tw(SUB_O, FS["sub"]) < W - 15, "step 2's line wider than the figure"
-b += T(14.5, Y2 + 8.6, SUB_O, FS["sub"], C["das"])
+if not CURRENT:                                                                 # current version: the counts, in the caption
+    b += T(14.5, Y2 + 8.6, SUB_O, FS["sub"], C["das"])
 BWm, BHm, GAPB = 9.0, 6.0, 2.0                                               # a state box, as in step 1's network, smaller
 TP, GUT, PITCH = 36.0, 22.0, 12.4                                           # T in points, the gutter after T, the row pitch
 GX = 36.0
+assert not CURRENT or abs(AX0 - (GX + 4 + 2 * (BWm + GAPB + TP + GUT) + BWm + GAPB)) < 1e-9, "step 1's 0 over the verb column's"
 bl = {r: GX + 4 + k * (BWm + GAPB + TP + GUT) for k, r in enumerate(REGS)}   # each column's boxes, left edge
 x0s = {r: bl[r] + BWm + GAPB for r in REGS}                                  # each column's 0: the moves start beside the box
 ROWS = [RO] + LAYERS[::-1]
-GTOP = Y2 + 24
+GTOP = Y2 + (11 if CURRENT else 24)
 ys = {l: GTOP + k * PITCH for k, l in enumerate(ROWS)}
 ytop, ybot = ys[RO] - 6.5, ys[LAYERS[0]] + 6.5
 for r in REGS:                                                               # the network's columns, as in step 1
-    b += L(bl[r] + BWm / 2, ys[LAYERS[0]], bl[r] + BWm / 2, ys[RO] if r == 4 else ys[LAYERS[-1]], C["grayl"], 0.6, dash="0.6 1.6")
+    if not CURRENT:                                                             # current version: the map's states are dots alone, no paths
+        b += L(bl[r] + BWm / 2, ys[LAYERS[0]], bl[r] + BWm / 2, ys[RO] if r == 4 else ys[LAYERS[-1]], C["grayl"], 0.6, dash="0.6 1.6")
     for t in ((1, 2, 3) if r == 4 else (1,)):                               # each column's T (and 2T, 3T for the last word)
         b += L(x0s[r] + TP * t, ytop if r == 4 else ys[LAYERS[-1]] - 6.5, x0s[r] + TP * t, ybot, C["line"] if t > 1 else C["grayl"], 0.5,
                dash="1.4 1.6")
@@ -155,8 +192,11 @@ for l in ROWS:
     for r in REGS:
         if (l, r) in cells:
             on = (l, r) == (11, 3)
-            b += R(bl[r], ys[l] - BHm / 2, BWm, BHm, C["paper"], r=1.0, stroke=C["ink"] if on else C["grayl"], sw=0.8 if on else 0.45)
-            b += dividers(bl[r] + BWm / 2, ys[l], BWm, BHm, C["gray"] if on else C["grayl"], seg=4)
+            if CURRENT:
+                b += state(bl[r] + BWm / 2, ys[l], "patched" if on else "base", "ink")
+            else:
+                b += R(bl[r], ys[l] - BHm / 2, BWm, BHm, C["paper"], r=1.0, stroke=C["ink"] if on else C["grayl"], sw=0.8 if on else 0.45)
+                b += dividers(bl[r] + BWm / 2, ys[l], BWm, BHm, C["gray"] if on else C["grayl"], seg=4)
             b += bars(x0s[r], ys[l], TP, G(l, r), D(l, r))
 def num(l, r, which):
     v, col, dy = (G(l, r), C["net"], -1.0) if which == "g" else (D(l, r), C["das"], 5.0)
@@ -181,7 +221,7 @@ xn2 = x0s[4] + TP * max(G(15, 4), D(15, 4)) + 4.0
 xn2 = max(xn2, x0s[4] + TP + 3.0)
 assert xn2 + tw(NB2, FS["note"]) < W - 1, "layer 14's reading runs off the page"
 assert xn2 + tw(NB2, FS["note"]) + 1.5 < x0s[4] + 3 * TP - 1.0, "layer 14's reading touches the 3T guide"
-b += note(xn2, ys[15] + 2.0, NB2, C["net"])
+b += note(xn2, ys[15] + 2.0, NB2, C["net"]) if not CURRENT else ""             # current version: a sentence; the caption says it
 for r in REGS:
     for t, txt in (((1, "T"), (2, "2T"), (3, "3T")) if r == 4 else ((1, "T"),)):
         b += T(x0s[r] + TP * t, ybot + 7.6, txt, FS["tick"], C["ink"] if t == 1 else C["muted"], anchor="middle", weight=600 if t == 1 else 400)
@@ -199,8 +239,9 @@ SEG = [("in the sentence:", C["muted"], 400, SP), (wb[0].replace("<|endoftext|>"
        (" ".join(wb[4].split()[:-1]), C["muted"], 400, SP), ("is", C["ink"], 600, 0.0)]
 xs_ = 14.5
 for t_, col, wt, gap in SEG:
-    b += T(xs_, ybot + 34.0, t_, FN, col, weight=wt); xs_ += tw(t_, FN, wt) + gap
+    b += T(xs_, ybot + 34.0, t_, FN, col, weight=wt) if not CURRENT else ""; xs_ += tw(t_, FN, wt) + gap   # current version: the sentence, in the caption
 assert xs_ < W - 1, "the sentence runs off the page"
 H = ybot + 37.0
-render("fig_guide_b", W, H, b, OUT)
+b += pend()
+render("fig_guide_b", W, H, b, OUT, cards_=dict(rows=[["a"], ["b"]], hlink=[("a", "b")]) if CURRENT else None)
 print(f"fig_guide_b: DAS above G at {N_ABOVE} of {N_MAP} cells (BH per model); all maps {ALL_ABOVE} of {ALL_LIVE}; height {H:.1f}")

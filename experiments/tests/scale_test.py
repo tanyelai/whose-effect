@@ -1,6 +1,6 @@
 """Tests experiments/score/score_scale.py on synthetic score_readout.json files. Synthetic data only (no model, no outputs of the runs);
 exits 1 on a failure.
-Within a family of three sizes s1 < s2 < s3 (Pythia, Qwen2.5, Llama; Appendix C.7), the scorer asks whether a larger model leaves
+Within a family of three sizes s1 < s2 < s3 (Pythia, Qwen2.5, Llama; arXiv v1, Appendix C.7), the scorer asks whether a larger model leaves
 more room (rho = out-of-sample top / T; output key room_grows), whether it reports a larger excess (r = cross-entropy DAS / T;
 excess_grows), and whether cross-entropy takes a smaller share of the room (sigma = r / rho; share_falls). Checks:
 - a family whose room and excess grow with size and whose share falls passes all three tests;

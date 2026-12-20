@@ -1,6 +1,6 @@
 """Tests that OwnEffect's statistics (owneffect/stats.py) equal experiments/lib/measure.py, the arithmetic the readout and inside-map
 scorers use: the same clusters, resamples, ratios, intervals, p-values and false-discovery counts, bit for bit, on 50 random
-trials, so that a scorer built on the library computes what a scorer built on measure.py computes (Section 8 and Appendix F).
+trials, so that a scorer built on the library computes what a scorer built on measure.py computes (Section 8 and arXiv v1, Appendix F).
 Also a text check, not an import check: the source of the sentiment re-read's scorer (experiments/score/score_sentiment_reread.py)
 contains an import from owneffect.stats and names block_counts and selected_bounds. Synthetic data only (no model, no outputs
 of the runs); exits 1 on a failure.

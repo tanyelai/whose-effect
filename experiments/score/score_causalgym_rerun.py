@@ -1,4 +1,4 @@
-"""The re-run of CausalGym's own code (Appendix E.2, Figure 13), scored with intervals.
+"""The re-run of CausalGym's own code (arXiv v1, Appendix E.2 and Figure 13), scored with intervals.
 
 CausalGym's own code (at its pinned commit) on the five published Pythia sizes up to 410m, as released
 (experiments/causalgym/rerun/released/logs/released/) and with the two-line position fix (experiments/causalgym/rerun/fixed/logs/fixed/),

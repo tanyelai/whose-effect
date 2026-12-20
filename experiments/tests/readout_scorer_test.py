@@ -1,4 +1,4 @@
-"""Tests experiments/score/score_readout.py: the scorer's tests at the readout (Section 5; App. C.1) and the checks that stop it.
+"""Tests experiments/score/score_readout.py: the scorer's tests at the readout (Section 5; arXiv v1, App. C.1) and the checks that stop it.
 Synthetic data only (readout outputs with known answers; no model, no registry, no outputs of the runs); exits 1 on a failure.
 The scorer's tests used here, with their output keys: the midpoint trace's error against the base point's (trace); a DAS start
 above the first-order top lambda_1, the ceiling (key ceiling); cross-entropy DAS above T where there is room, the excess (key excess), with the

@@ -1,4 +1,4 @@
-"""Size within a family (Section 5.4 and Appendix C.7, Tables 6 and 7): within a family, does a larger model leave more room (key room_grows,
+"""Size within a family (Section 5.4 and arXiv v1, Appendix C.7, Tables 6 and 7): within a family, does a larger model leave more room (key room_grows,
 rho = out-of-sample top / T), report a larger excess (excess_grows, r = cross-entropy DAS / T), and does cross-entropy take a smaller
 share of the top (share_falls, sigma = r / rho)?
 

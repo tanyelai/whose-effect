@@ -13,7 +13,7 @@ Per task, model and rank k < D, on the test pairs: cluster-bootstrap resamples r
 recomputed on every resample by the run, and basic (bias-correcting) intervals for every ratio that involves it. The ranks are
 named by value (1, 2, 4, 16, 64), q (the number of distinct labels less one) and D-1. Estimators are the mean of an objective's
 three starts' per-pair effects.
-- ceiling_k, the ceiling at rank k (Theorem 5(iii)): e/K_k for every ce start and budget is "above" when its basic interval lies
+- ceiling_k, the ceiling at rank k (Theorem 2(iii)): e/K_k for every ce start and budget is "above" when its basic interval lies
   above 1. Strong form: in no task, start, budget or rank. Raw counts, and Benjamini-Hochberg at q = 0.025 over a model's
   tasks (each task one family, Bonferroni within it over its starts, budgets and ranks). Each cell keeps its landing (f/K_k)
   and adequacy (e/f), and each violation the task's trace deviation (the readout's trace test, trace).

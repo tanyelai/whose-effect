@@ -1,4 +1,4 @@
-"""The rank sweep at the readout (Section 5.4, "Higher ranks"; the theory is App. A.3), measured as experiments/scripts/readout.py
+"""The rank sweep at the readout (Section 5.4; the theory is App. A.11), measured as experiments/scripts/readout.py
 measures rank one, with every test pair's values kept so that the scorer (experiments/score/score_readout_rank.py) can give intervals.
 
 readout.py's rows, states, gradients, clusters, resamples and seeds. The interchange is h_b + P P^T (h_s - h_b), P with k
@@ -22,7 +22,7 @@ whose first-order value is tr M: recorded, not trained. Per rank, trained on the
   measured on the test pairs (readout.py's top_train at rank k; at k = 1 the same starts).
 Per test pair, for every subspace: the exact effect and its first-order value with midpoint gradients, w^T P P^T Delta.
 Per rank: the Ky Fan sums K_k (the k largest eigenvalues of the test M^mid, and of M^base, summed: the first-order rank-k
-top, Theorem 5(iii)), and K_k of M^mid on readout.py's 2000 cluster resamples of the test pairs (numpy PCG64, seed 95;
+top, Theorem 2(iii)), and K_k of M^mid on readout.py's 2000 cluster resamples of the test pairs (numpy PCG64, seed 95;
 their checksum is in the output), computed exactly in the row space of [W; Delta] with the zero eigenvalues of its
 complement. For each subspace, its overlap with the in-sample Ky Fan subspace (|P^T U_k|_F^2 / k) and its
 share of the training top direction (|P^T v1|^2).

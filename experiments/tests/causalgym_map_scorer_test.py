@@ -1,7 +1,7 @@
 """Tests experiments/score/score_causalgym_map.py: CausalGym's aggregate on the rebuilt maps, the off-route share of DAS's lead over
 vanilla, and the checks that stop the scorer. Synthetic data only (odd- and even-layer maps with known answers; no model, no
 outputs of the runs); exits 1 on a failure.
-The scorer splits DAS's lead over vanilla by where it lies (Appendix E.1, "Where the gap between DAS and vanilla comes from"). It compares
+The scorer splits DAS's lead over vanilla by where it lies (arXiv v1, Appendix E.1, "Where the gap between DAS and vanilla comes from"). It compares
 the maps with the published values and figure (output key published_figure), and it asks whether the off-route share s_off, the part of the
 lead from layers where DAS's chosen cell has G*'s interval not above 0 (G* is the network's own interchange in its best
 context), lies above 0 in each model.

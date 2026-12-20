@@ -1,4 +1,4 @@
-"""OwnEffect against the paper's measurement scripts on a real model (Section 8 and Appendix F): from the same pairs and the saved
+"""OwnEffect against the paper's measurement scripts on a real model (Section 8 and arXiv v1, Appendix F): from the same pairs and the saved
 directions, the library must give the saved results of experiments/scripts/readout.py and experiments/scripts/inside.py.
 
 At the readout, per task of the readout's output for the model and task group: T per test pair, the exact effect of every

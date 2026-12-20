@@ -1,6 +1,6 @@
-"""The maps inside the network (Section 6 and App. D.1; CausalGym's maps of Section 7.1 come from the same script):
+"""The maps inside the network (Section 6 and arXiv v1, App. D.1; CausalGym's maps of Section 7.1 come from the same script):
 for one task and model, the route test at every cell with every test pair's values kept, the first-order range at each cell,
-and the quantities of the door proposition (Proposition 8).
+and the quantities of the door proposition (Proposition 7).
 
 A cell is (layer L, region): the input to block L (hidden_states[L]; the paper's layer L - 1) at the region's last token, or,
 at L = NL, the readout cell (the last block's raw output at the last token). Rank-one DAS is trained for one pass over the
@@ -17,7 +17,7 @@ Per cell:
   (per-pair squared error to T) s = 0; sq_G (per-pair squared error to the cell's own swap) s = 0, 1, 2; sqm_G ((batch-mean
   effect - batch-mean own swap)^2, the target-aimed objective in pure form, estimated without bias on each batch as the product
   of two half-batch mean residuals) s = 0; jsd s = 0; eff (-mean effect) s = 0. A per-pair squared error depends on the
-  direction through more than the mean effect, so Corollary 6(ii) does not cover sq_G, and where it lands is measured, not
+  direction through more than the mean effect, so Corollary 4(ii) does not cover sq_G, and where it lands is measured, not
   predicted;
 - a dead cell (in every row the tokens up to the site are the same, at the same place, so Delta = 0 by causal attention) is
   recorded as such and not measured;
@@ -340,7 +340,7 @@ def grads(split, L, region, where, ctx=None):
 
 def head_range(A_, dl, idx):
     """Per head: lambda_1 and the trace of sym(mean a Delta^T) over rows idx (the score's own Rayleigh range: the Rayleigh range
-    theorem, Theorem 5, applied to the score), exactly in the row space of the rows' a and Delta."""
+    theorem, Theorem 2, applied to the score), exactly in the row space of the rows' a and Delta."""
     lam, tr = [], []
     for h in range(A_.shape[1]):
         W, Dm = A_[idx, h], dl[idx]

@@ -2,7 +2,7 @@
 # Every GPU experiment of the paper, in order, then every scorer and the paper itself. The experiment steps skip the outputs
 # already there, so a stopped run resumes; the steps for the data, the logit scale, CausalGym's own code, the OwnEffect check,
 # the scorers and the paper run again. The 7-32B models need room for their weights (experiments/run/with_model.sh runs a step with one
-# model on a scratch disk). The paper's Appendix B.5 gives the runs' hours on NVIDIA B200 GPUs.
+# model on a scratch disk). arXiv v1's Appendix B.5 gives the runs' hours on NVIDIA B200 GPUs.
 # Usage: PY=<venv>/bin/python bash experiments/run/all.sh      (after bash experiments/run/setup.sh and python -I experiments/run/download.py)
 set -euo pipefail
 cd "$(dirname "$0")/../.."

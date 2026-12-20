@@ -1,4 +1,4 @@
-"""Section 6's readings in summed form on a scored set of maps (App. D.5): the not-produced share, the off-route
+"""Section 6's readings in summed form on a scored set of maps (arXiv v1, App. D.5): the not-produced share, the off-route
 class, and DAS above G over the carried cells. Read from the maps' own per-pair arrays and resamples (experiments/results/inside/, the
 run's clusters, B and seed), on the set's population: the cells of <set>.post.json's cell_classes (live, not degenerate, in
 maps that enter), or every scored cell where the set has no post file (small_npi_fg_agr).
@@ -17,7 +17,7 @@ Per cell also sqT_nonzero: whether the interval of the squared error aimed at T 
 weights that objective's share through attention by it, as DAS's is weighted above.
 Positive control: on small_npi_fg_agr it reproduces the off-route counts of small_npi_fg_agr_offroute.post.json
 (experiments/score/inside_offroute_direct.py) and the per-model ranges of the positive-part share (0.56--0.65) and of its part through
-attention (0.57--0.72) that Section 6 and App. D.1 report for the small models on those three tasks.
+attention (0.57--0.72) that Section 6 and arXiv v1, App. D.1 report for the small models on those three tasks.
 Writes experiments/results/inside_sets/<set>_forms.post.json. Usage: python -I experiments/score/inside_forms_post.py --set=<set>
 """
 import hashlib
@@ -168,7 +168,7 @@ for m in sorted(boot):
     res["checks"]["models"][m] = dict(checks(cs, boot[m]), above_gstar_in_context=int(bh([c["p_ctx"] for c in cs], 0.025).sum()))
 res["checks"]["pooled"] = dict(checks(chk, pooled), above_gstar_in_context=sum(v["above_gstar_in_context"] for v in res["checks"]["models"].values()))
 # at the off-route cells (class (i) of point 2 above), the share of DAS's effect, summed over the cells, that freezing removes:
-# every pattern, and only the readout position's row from the site's block on (Section 6.2: most of the excess through attention runs through that row)
+# every pattern, and only the readout position's row from the site's block on (Section 6.3: most of the excess through attention runs through that row)
 assert len(chk) == len(rec)
 _off = [c for c, r_ in zip(chk, rec) if r_["glo"] <= 0 and r_["dlo"] > 0 and r_["difflo"] > 0]
 res["checks"]["off_route_removed"] = dict(cells=len(_off), every_pattern=float(1 - sum(c["ef"] for c in _off) / sum(c["e"] for c in _off)),

@@ -1,4 +1,4 @@
-"""Where a direction's log-odds effect at the readout comes from (Section 5.4 and Appendix C.6, and Figure 11 on the
+"""Where a direction's log-odds effect at the readout comes from (Section 5.4, and arXiv v1, Appendix C.6 and Figure 11 on the
 negative-polarity constructions): with the readout's saved directions, how much of each direction's effect comes from raising
 the source label's logit and how much from lowering the base label's.
 

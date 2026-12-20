@@ -4,7 +4,7 @@ set_option linter.style.header false
 set_option linter.style.longLine false
 
 /-!
-# Proposition 8: a door the network leaves shut
+# Proposition 7 and Corollary 9: a door the network leaves shut
 
 One head at the readout position `n` reads a site at position `p`. With the other scores fixed, its weight on `p` is the
 logistic function of the score on `p` minus the log of the other positions' total. Part (i), `door_max`, is the
@@ -50,7 +50,7 @@ theorem add_log_inv_sigm (x : ℝ) : x + log (1 / sigm x) = -log (1 - sigm x) :=
   rw [h1, h2, log_div (exp_pos _).ne' hpos.ne', log_exp]
   ring
 
-/-- **Proposition 8(ii), the network's door stays shut.** With base weight `α = σ x` and `L = log (1/α)`, a score
+/-- **Corollary 9(i), the network's door stays shut.** With base weight `α = σ x` and `L = log (1/α)`, a score
 change `c ≤ L - t` leaves the weight at most `σ (-t - log (1 - α))`. -/
 theorem door_shut (x c t : ℝ) (h : c ≤ log (1 / sigm x) - t) :
     sigm (x + c) ≤ sigm (-t - log (1 - sigm x)) := by
@@ -58,7 +58,7 @@ theorem door_shut (x c t : ℝ) (h : c ≤ log (1 / sigm x) - t) :
   have := add_log_inv_sigm x
   linarith
 
-/-- **Proposition 8(ii), a rank-one interchange opens it.** A score change `c ≥ L + t` raises the weight to at least
+/-- **Corollary 9(ii), a rank-one interchange opens it.** A score change `c ≥ L + t` raises the weight to at least
 `σ t`. -/
 theorem door_open (x c t : ℝ) (h : log (1 / sigm x) + t ≤ c) : sigm t ≤ sigm (x + c) := by
   apply sigm_strictMono.monotone
@@ -66,7 +66,7 @@ theorem door_open (x c t : ℝ) (h : log (1 / sigm x) + t ≤ c) : sigm t ≤ si
   have h2 : log (1 - sigm x) ≤ 0 := log_nonpos (by linarith [sigm_lt_one x]) (by linarith [sigm_pos x])
   linarith
 
-/-- **Proposition 8(ii), a difference the head does not read.** With `⟪a, Δ⟫ = 0` and `t ≤ L`, the own
+/-- **Corollary 9(iii), a difference the head does not read.** With `⟪a, Δ⟫ = 0` and `t ≤ L`, the own
 interchange's condition `⟪a, Δ⟫ ≤ L - t` holds, and the rank-one condition `(⟪a, Δ⟫ + ‖a‖‖Δ‖)/2 ≥ L + t` holds if and
 only if `‖a‖‖Δ‖ ≥ 2 (L + t)`. -/
 theorem door_unread {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (a Δ : E) (L t : ℝ)
@@ -76,7 +76,7 @@ theorem door_unread {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   refine ⟨by linarith, ?_⟩
   constructor <;> intro h <;> linarith
 
-/-- **Proposition 8(i).** Over unit directions, the largest first-order score change of a rank-one interchange,
+/-- **Proposition 7.** Over unit directions, the largest first-order score change of a rank-one interchange,
 `⟪a, d⟫⟪d, Δ⟫`, is `(⟪a, Δ⟫ + ‖a‖‖Δ‖)/2` (dimension at least 2). -/
 theorem door_max {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     (h2 : 2 ≤ Module.finrank ℝ E) (a Δ : E) :

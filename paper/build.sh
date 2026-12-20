@@ -3,7 +3,7 @@
 # the figures, then paper/main.pdf. Each step's log goes to build/logs/paper_<step>.log; the first failure stops the build.
 # Needs Python with numpy, scipy, Pillow, huggingface_hub and transformers; the pinned CausalGym snapshot and Pythia's
 # tokenizer in the Hugging Face cache (python -I experiments/run/download.py); experiments/data/ and experiments/logs/ besides the scorers' outputs;
-# and latexmk with pdfLaTeX, as the journal compiles the paper. The figures need Google Chrome or Chromium (paper/scripts/svgfig.py),
+# and latexmk with pdfLaTeX, as arXiv compiles the paper. The figures need Google Chrome or Chromium (paper/scripts/svgfig.py),
 # pdftoppm (poppler) and the macOS fonts Avenir Next and Iowan Old Style, in which they measure and set their text.
 # Usage: bash paper/build.sh            (PY: the Python to use, default python3; LATEXMK: the latexmk binary, default latexmk;
 #        FIGS=0 keeps the figures as they are)
@@ -16,10 +16,10 @@ step() { local name=$1; shift; echo "== $name"
 step numbers_main     "$PY" -I paper/scripts/numbers_main.py
 step numbers_cgmap    "$PY" -I paper/scripts/numbers_cgmap.py
 step table_causalgym  "$PY" -I paper/scripts/table_causalgym.py "$REPO"
-for t in table_models table_readout table_scale table_sentiment table_tasks; do step "$t" "$PY" -I "paper/scripts/$t.py"; done
-[ "${FIGS:-1}" = 0 ] || for f in fig_law fig_readout fig_trace fig_npi_decomp fig_cgmap fig_benchmarks fig_indexswap \
-         fig_guide_a fig_guide_b fig_guide_c fig_guide_d fig_guide_e fig_guide_f; do
-  step "$f" "$PY" -I "paper/scripts/$f.py"
+# the paper's figures (--current selects the current figure system; without it a script draws its arXiv v1 figure into build/)
+[ "${FIGS:-1}" = 0 ] || for f in fig_law fig_guide_a_nodes fig_guide_c fig_readout fig_guide_b fig_guide_f fig_guide_d \
+         fig_benchmarks fig_cgmap fig_guide_e; do
+  step "$f" "$PY" -I "paper/scripts/$f.py" --current
 done
 # Figure 1 as the README's picture (GitHub does not show a PDF inline)
 [ "${FIGS:-1}" = 0 ] || pdftoppm -r 450 -png -singlefile paper/figures/fig_law.pdf paper/figures/fig_law

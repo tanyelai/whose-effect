@@ -5,7 +5,7 @@ set_option linter.style.header false
 set_option linter.style.longLine false
 
 /-!
-# Theorem 5: every subspace interchange lies in one range
+# Theorem 2: every subspace interchange lies in one range
 
 Pairs are indexed by a finite type `ι` with weights `p` (the mean over test pairs is `p i = 1/N`). For pair `i`, `w i`
 is the gradient of the log odds `z` in the state at the location, taken at the midpoint of the full swap, and
@@ -51,7 +51,7 @@ theorem effM_isSymmetric (p : ι → ℝ) (w Δ : ι → E) : (effM p w Δ).IsSy
   rw [real_inner_comm x (w i), real_inner_comm x (Δ i), real_inner_comm y (w i), real_inner_comm y (Δ i)]
   ring
 
-/-- **Theorem 5(i), the identity.** The mean first-order effect of the rank-one interchange along `d`,
+/-- **Theorem 2(i), the identity.** The mean first-order effect of the rank-one interchange along `d`,
 `∑ pᵢ ⟪wᵢ, ⟪d, Δᵢ⟫ d⟫ = ∑ pᵢ ⟪wᵢ, d⟫⟪d, Δᵢ⟫`, is the Rayleigh form `⟪d, M d⟫`. -/
 theorem rank_one_effect_eq (p : ι → ℝ) (w Δ : ι → E) (d : E) :
     ∑ i, p i * ⟪w i, ⟪d, Δ i⟫ • d⟫ = ⟪d, effM p w Δ d⟫ := by
@@ -61,7 +61,7 @@ theorem rank_one_effect_eq (p : ι → ℝ) (w Δ : ι → E) (d : E) :
   rw [real_inner_smul_right, real_inner_comm d (w i), real_inner_comm (Δ i) d]
   ring
 
-/-- **Theorem 5(ii), first order.** The mean first-order effect of the network's own interchange (the full swap,
+/-- **Theorem 2(ii), first order.** The mean first-order effect of the network's own interchange (the full swap,
 patch `Δᵢ`) is the trace of `M`. -/
 theorem trace_effM [FiniteDimensional ℝ E] (p : ι → ℝ) (w Δ : ι → E) :
     LinearMap.trace ℝ E (effM p w Δ) = ∑ i, p i * ⟪w i, Δ i⟫ := by
@@ -79,14 +79,14 @@ theorem trace_effM [FiniteDimensional ℝ E] (p : ι → ℝ) (w Δ : ι → E) 
   rw [← Finset.mul_sum]
   ring
 
-/-- **Theorem 5(ii), the eigenvalue form.** The trace is the sum of the eigenvalues. -/
+/-- **Theorem 2(ii), the eigenvalue form.** The trace is the sum of the eigenvalues. -/
 theorem trace_effM_eq_sum_eigenvalues [FiniteDimensional ℝ E] {n : ℕ} (hn : Module.finrank ℝ E = n)
     (p : ι → ℝ) (w Δ : ι → E) :
     ∑ i, p i * ⟪w i, Δ i⟫ = ∑ j, (effM_isSymmetric p w Δ).eigenvalues hn j := by
   rw [← trace_effM, (effM_isSymmetric p w Δ).trace_eq_sum_eigenvalues hn]
   simp [RCLike.ofReal_real_eq_id]
 
-/-- **Theorem 5(i), the range.** In dimension `n ≥ 2`, the mean first-order effect of a rank-one interchange takes
+/-- **Theorem 2(i), the range.** In dimension `n ≥ 2`, the mean first-order effect of a rank-one interchange takes
 exactly the values in `[λ_{n-1}, λ₀]` as `d` ranges over unit vectors. -/
 theorem rank_one_effect_range [FiniteDimensional ℝ E] {n : ℕ} (hn : Module.finrank ℝ E = n) (h2 : 2 ≤ n)
     (p : ι → ℝ) (w Δ : ι → E) :
@@ -103,7 +103,7 @@ theorem rayleigh_single (w Δ d : E) :
   simp [real_inner_smul_right]
   ring
 
-/-- **Theorem 5(iv).** For a single pair, the top eigenvalue of `sym(w Δᵀ)` is `(⟪w, Δ⟫ + ‖w‖‖Δ‖)/2` (dimension at
+/-- **Theorem 2(iv).** For a single pair, the top eigenvalue of `sym(w Δᵀ)` is `(⟪w, Δ⟫ + ‖w‖‖Δ‖)/2` (dimension at
 least 2). -/
 theorem top_eigenvalue_single [FiniteDimensional ℝ E] {n : ℕ} (hn : Module.finrank ℝ E = n) (h2 : 2 ≤ n) (w Δ : E) :
     (effM_isSymmetric (fun _ : Unit => (1 : ℝ)) (fun _ => w) (fun _ => Δ)).eigenvalues hn ⟨0, by omega⟩ =
@@ -119,7 +119,7 @@ theorem top_eigenvalue_single [FiniteDimensional ℝ E] {n : ℕ} (hn : Module.f
       exact rayleigh_le_top hn hT h0 d hd
   exact hgreat.unique (two_vector_isGreatest (by omega) w Δ)
 
-/-- **Theorem 5(iv), the comparison.** `(⟪w, Δ⟫ + ‖w‖‖Δ‖)/2 ≥ ⟪w, Δ⟫`, with equality if and only if
+/-- **Theorem 2(iv), the comparison.** `(⟪w, Δ⟫ + ‖w‖‖Δ‖)/2 ≥ ⟪w, Δ⟫`, with equality if and only if
 `‖Δ‖ w = ‖w‖ Δ` (`w` and `Δ` parallel with `⟪w, Δ⟫ ≥ 0`). -/
 theorem top_ge_trace_single (w Δ : E) :
     ⟪w, Δ⟫ ≤ (⟪w, Δ⟫ + ‖w‖ * ‖Δ‖) / 2 ∧

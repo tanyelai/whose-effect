@@ -5,7 +5,7 @@ set_option linter.style.header false
 set_option linter.style.longLine false
 
 /-!
-# Appendix A.4: confining the direction to a subspace that contains the differences
+# Appendix A.12: confining the direction to a subspace that contains the differences
 
 * (i) one code makes the rank-one interchange the network's own; (ii) the compression keeps the trace of `M`; (iii) the
   confined top, which also gives "size alone"; and the paper's example, `1.207 tr M`.
@@ -45,7 +45,7 @@ theorem confined_trace {k : ℕ} (p : ι → ℝ) (w Δ : ι → E) (q : Fin k �
 
 /-- **A.4(iii)** and "size alone". For `d` and `Δ` in a subspace `K`, `⟪a, d⟫ = ⟪Π a, d⟫`, so over unit `d ∈ K` the
 score change `⟪a, d⟫⟪d, Δ⟫` is at most `(⟪a, Δ⟫ + ‖Π a‖‖Δ‖)/2`, attained at the bisector of `Π a` and `Δ` (which lies in
-`K`). With `a = w̄` and `Δ = m ∈ K` this is the confined top of Proposition 7. -/
+`K`). With `a = w̄` and `Δ = m ∈ K` this is the confined top of Proposition 3. -/
 theorem confined_two_vector (K : Submodule ℝ E) [K.HasOrthogonalProjection] (a Δ : E) (hΔ : Δ ∈ K) :
     (∀ d ∈ K, ‖d‖ = 1 → ⟪a, d⟫ * ⟪d, Δ⟫ ≤ (⟪a, Δ⟫ + ‖K.starProjection a‖ * ‖Δ‖) / 2) ∧
       (‖Δ‖ • K.starProjection a + ‖K.starProjection a‖ • Δ ≠ 0 →
@@ -66,7 +66,7 @@ theorem confined_two_vector (K : Submodule ℝ E) [K.HasOrthogonalProjection] (a
 
 /-- **A.4, the example.** With orthonormal `e₁, e₂`, the pair `w = e₁ + e₂`, `Δ = e₁` has top eigenvalue
 `(1 + √2)/2` and trace `1` (dimension at least 2): a top of `1.207 tr M`. This is Example 1 of
-Section 3.2. The two pairs of Appendix A.4 (`Δ = e₁, e₂` with `w = e₁ + e₂, 0`, weights `1/2`) give half this `M`
+Section 3.1. The two pairs of Appendix A.12 (`Δ = e₁, e₂` with `w = e₁ + e₂, 0`, weights `1/2`) give half this `M`
 (the second pair adds nothing) and so the same ratio; the top eigenvector lies in `span(e₁, e₂)`, so confining the
 direction to that span keeps it. -/
 theorem confined_example [FiniteDimensional ℝ E] {n : ℕ} (hn : Module.finrank ℝ E = n) (h2 : 2 ≤ n)

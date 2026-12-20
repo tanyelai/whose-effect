@@ -1,7 +1,7 @@
 """Tests the cross-entropy law's first-order facts on a synthetic linear readout, logits = U h. Synthetic data only (no model,
 no outputs of the runs); exits on the first failed assert.
 Cross-entropy's own measure is f = log p(y_s); experiments/scripts/readout_ce_law.py builds M_f from its gradients and v_f, M_f's top
-eigenvector (Appendix C.2, "Cross-entropy ends near its own optimum"). Here grad f is compared with the gradient of the log odds
+eigenvector (arXiv v1, Appendix C.2, "Cross-entropy ends near its own optimum"). Here grad f is compared with the gradient of the log odds
 z = l_s - l_b in two regimes:
 1. Two labels carry all the mass (vocabulary of two): grad f = (1 - p_s) grad z exactly, so M_f is M_z with row i weighted by
    (1 - p_s,i), and with equal weights v_f is M_z's top eigenvector.

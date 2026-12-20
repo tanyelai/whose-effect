@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CausalGym's own code, run again (Appendix E.2). Their repository is cloned at its pinned commit
+# CausalGym's own code, run again (arXiv v1, Appendix E.2). Their repository is cloned at its pinned commit
 # (experiments/lib/pins.py) and run in its own environment (experiments/causalgym/rerun/requirements_frozen.txt), on the five Pythia sizes that
 # CausalGym publishes up to 410m (14m, 31m, 70m, 160m and 410m), which their code loads at the Hub's current revision. The tasks
 # are the 19 on which the released code reads shifted token positions, and two aligned controls. Each runs twice: as released,

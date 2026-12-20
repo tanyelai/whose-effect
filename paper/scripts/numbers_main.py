@@ -2,7 +2,7 @@
 that no count is typed by hand. Each macro is a plain number, a range or a short phrase; the text adds the words. The asserts
 check the patterns the text states in words, so the script stops when an output no longer supports a sentence.
 
-The readout (Section 5 and App. C.1): experiments/results/score_readout.json, population all, in every model whose instruments held.
+The readout (Section 5 and arXiv v1, App. C.1): experiments/results/score_readout.json, population all, in every model whose instruments held.
 One row per (model, task) of the main population that is defined: at least 20 test clusters and T's interval above 0 (the
 population of Section 5's figure, paper/scripts/fig_readout.py). Tiers by experiments/matrix/registry.py: small (SMALL, six models,
 124M-1B) and large (LARGE, four, 7-9B); the three SCALE models and Qwen2.5-32B (QWEN32) are in neither tier. Beside it: the
@@ -10,11 +10,11 @@ negative-polarity decomposition (experiments/results/readout_decomp/), the cross
 sweep (experiments/results/readout_rank/), size within a family (score_scale.json), Gemma-2's cap (score_adequacy.json,
 cap_mechanism.json), the sentence-level bootstrap (score_readout_sentence.json) and the quantities derived from the saved
 directions (experiments/results/readout/derived_from_dirs.json).
-Inside the network (Section 6 and App. D.1): the sets of maps small_all, small_causalgym, small_other, small_npi_fg_agr and
+Inside the network (Section 6 and arXiv v1, App. D.1): the sets of maps small_all, small_causalgym, small_other, small_npi_fg_agr and
 large_npi_fg_agr (experiments/results/inside_sets/), with the maps' per-pair files (experiments/results/inside/).
 The benchmarks (Section 7): score_causalgym_rerun.json and score_sentiment_reread.json.
 Also read: the task data (experiments/data/, experiments/tasks/ and the pinned CausalGym snapshot in the Hugging Face cache), the run
-records (experiments/logs/, for App. B.5) and OwnEffect's reproduction (experiments/results/owneffect_repro/, for App. F).
+records (experiments/logs/, for arXiv v1, App. B.5) and OwnEffect's reproduction (experiments/results/owneffect_repro/, for arXiv v1, App. F).
 Usage: python -I paper/scripts/numbers_main.py [--out=<file>]
 """
 import hashlib
@@ -43,7 +43,7 @@ OK = [m for m, v in MODELS.items() if v.get("instruments") == "OK" and m in PAPE
 TIER = {Path(h).name: ("small" if h in registry.SMALL else "large") for h in registry.SMALL + registry.LARGE}
 rows = [r for m in OK for r in S["rows"][m] if r["main"] and r["defined"]]
 # first order's tightness is read over the models whose final logits are not capped (FO); a capped model (Gemma-2, whose rows
-# carry raw_over_cap) gets its own macros (gm*), for Appendix C.4
+# carry raw_over_cap) gets its own macros (gm*), for Section 5.3 and arXiv v1, Appendix C.4
 CAPPED = [m for m in OK if any(r.get("raw_over_cap") for r in S["rows"][m])]
 FO = [m for m in OK if m not in CAPPED]
 rows_fo = [r for r in rows if r["model"] in FO]
@@ -69,7 +69,7 @@ def pct(x):
 put("roModels", len(OK))
 put("roTasks", len(rows))
 
-# the trace test (the scorer's trace; Section 5.2; Proposition 9 in App. A.1): on
+# the trace test (the scorer's trace; Section 5.3; Proposition 8 in App. A.9): on
 # mirrored test sets the midpoint trace's error is -1/2 of the base point's to leading order. The cases where both errors are
 # nonzero and of opposite sign, the per-model slopes, off mirrored sets the cases where the base point is closer, and the
 # midpoint trace's distance from T
@@ -101,7 +101,7 @@ put("roRoom", len(room))
 _miss_other = [r for r in ce_miss if not npi1(r)]
 assert [(r["model"], r["task"]) for r in _miss_other] == [("pythia-160m", "sentiment_classification")], "the text: the misses"
 put("roCeMissNpi", len(ce_miss) - len(_miss_other))
-# the classification miss (Section 5.4 and App. C.6): its three starts' effects at one pass, where one start
+# the classification miss (Section 5.4 and arXiv v1, App. C.6): its three starts' effects at one pass, where one start
 # had not trained, and its effect after ten passes, above T and within 2% of the out-of-sample top
 _cls = _miss_other[0]
 put("roClsSeedsOne", ", ".join(f"{x:.2f}" for x in _cls["excess"]["ce_p1"]["seeds_pt"][:-1]) + f" and {_cls['excess']['ce_p1']['seeds_pt'][-1]:.2f}")
@@ -127,10 +127,11 @@ put("roEffAbove", len(eff_above))
 # the distinct tasks behind the cases (Section 5's setting); cross-entropy DAS above T over every case, with room or not, so
 # that this count does not lean on the room, whose top search also starts from an effect-seeking run; and among the cases with
 # room after ten passes
-put("roDistinctTasks", len({(r["group"], r["task"]) for r in rows}))
+# distinct by task: one RAVEL task sits in two groups (the attributes and Gemma-2's model-specific ones)
+put("roDistinctTasks", len({r["task"] for r in rows}))
 put("roCeAboveAll", sum(r["excess"]["ce_p1"]["above"] for r in rows))
 put("roCeAboveTen", sum(r["excess"]["ce_p10"]["above"] for r in room))
-# RAVEL's prompts of one attribute and SST's two scaffolds are separate tasks (App. C.1, "the measurement"). Counted once per
+# RAVEL's prompts of one attribute and SST's two scaffolds are separate tasks (arXiv v1, App. C.1, "the measurement"). Counted once per
 # construction, the first row of each (model, construction) is kept, by the construction the scorer also uses for the angle
 # test's baseline (angle)
 _RAVEL_MAIN = ("ravel_attributes", "ravel_attributes_model_specific")       # RAVEL's groups in the main population
@@ -149,7 +150,7 @@ _once = [r for r in rows if not any(r is d for d in _dup)]
 _room_once = [r for r in _once if r["room"]]
 put("roRoomConstr", len(_room_once)); put("roCeAboveConstr", sum(r["excess"]["ce_p1"]["above"] for r in _room_once))
 put("roCeMissConstr", sum(not r["excess"]["ce_p1"]["above"] for r in _room_once))
-# what the population rule leaves out (App. C.1, "the population"): the main population's tasks with data that the rule drops,
+# what the population rule leaves out (arXiv v1, App. C.1, "the population"): the main population's tasks with data that the rule drops,
 # by reason (fewer than 20 test clusters; else T's interval not above 0), and where cross-entropy DAS lies on the ones with too
 # few clusters (read from the per-pair arrays; no interval is valid there)
 excl = [(m, r) for m in OK for r in S["rows"][m] if r["main"] and not r["defined"]]
@@ -190,7 +191,7 @@ if "gemma-2-9b" in OK:
     for folder, key in (("ravel_attributes", "gmRavelRaw"), ("ravel_attributes_sot", "gmRavelSot")):
         put(key, sum(_kn(folder)[t]["written"] for t in _rav))
 # the same counts after false-discovery control over each model's tasks (Benjamini-Hochberg, q = 0.025), given beside the
-# per-task intervals' counts in App. C.1
+# per-task intervals' counts in arXiv v1, App. C.1
 put("roCeAboveBH", sum(MODELS[m]["main"]["excess"]["ce_p1"]["above_bh"] for m in OK))
 put("roEffAboveBH", sum(MODELS[m]["main"]["excess"]["eff_p1"]["above_bh"] for m in OK))
 put("gmCeilingTasksBH", MODELS["gemma-2-9b"]["main"]["ceiling"]["tasks_above_bh"] if "gemma-2-9b" in OK else 0)
@@ -200,14 +201,15 @@ put("roCeMedian", rng([MODELS[m]["main"]["excess"]["ce_p1"]["median"] for m in O
 put("roSources", len({r["source"] for r in rows if r["source"] not in ("CausalGym number-only", "IOI (ours)")}))
 oneq = [r for r in rows if r["one_q"]]
 
-# what the tests can show (Section 5.2): the exact top against lambda_1 (per-model medians, uncapped
+# what the tests can show (Section 5.3): the exact top against lambda_1 (per-model medians, uncapped
 # models), and the smallest shared fraction of the readout gradients at the midpoint over the two-label cases
 put("roTopExactOfLam", rng([float(np.median([r["top_exact_T"][0] / r["lam_T"] for r in rows if r["model"] == m and r.get("lam_T")])) for m in FO]))
 oneq_fo = [r for r in oneq if r["model"] in FO]
 # the text: no two-label task has an angle from training pairs of 90 degrees or more (its prediction would be undefined)
 assert all(r["angle"]["P"] is not None for r in rows if r["one_q"]), "a one-question task without the one-angle prediction"
-put("roGradShareMin", f"{min(r['grad_share_mid'] for r in oneq_fo if r.get('grad_share_mid') is not None):.4f}")
-# how much of the change the readout reads (Section 5.3: most of the change is not read): the angle
+# a lower bound, so rounded down
+put("roGradShareMin", f"{math.floor(1e4 * min(r['grad_share_mid'] for r in oneq_fo if r.get('grad_share_mid') is not None)) / 1e4:.4f}")
+# how much of the change the readout reads (Section 5.2: most of the change is not read): the angle
 # theta from training pairs over the two-label cases of the uncapped models, from the prediction P = (1 + 1/cos theta) / 2
 _th = np.array([math.degrees(math.acos(min(1.0, 1.0 / (2 * r["angle"]["P"] - 1)))) for r in oneq_fo])
 put("roThetaMed", f"{np.median(_th):.1f}"); put("roThetaQone", f"{np.quantile(_th, 0.25):.1f}"); put("roThetaQthree", f"{np.quantile(_th, 0.75):.1f}")
@@ -218,7 +220,7 @@ put("roNoRoomTasks", len(nr))
 
 # where cross-entropy DAS lands, as a share of the out-of-sample top (share_of_top; per-model medians)
 put("roCeOfTop", rng([MODELS[m]["main"]["share_of_top"]["ce_p1"]["of_top_train"] for m in OK]))
-# Figure 1 and its rule (App. C.1, "the example in Figure 1"): the running example figdata.FIG1, picked by the rule
+# Figure 1 and its rule (arXiv v1, App. C.1, "the example in Figure 1"): the running example figdata.FIG1, picked by the rule
 # written there and rechecked by fig1_check. The one-angle prediction and its rest, the untrained mean difference, cross-entropy
 # DAS (three starts) and its test pairs above T (the readout's per-pair arrays), the squared error, and cross-entropy DAS's
 # percentile among the two-label cases of the uncapped models
@@ -235,7 +237,7 @@ put("figOneAboveT", int((_e1 > _z1[f"{_F1['task']}/T"].astype(float)).sum()))
 put("figOnePct", f"{_F1C['pct']:.0f}"); put("figOneMedian", f"{_F1C['median']:.2f}")
 put("figOneAboveTText", f"all {_r1['n']}" if macros["figOneAboveT"] == _r1["n"] else f"{macros['figOneAboveT']} of the {_r1['n']}")
 # how far below the predicted top the example's cross-entropy DAS lands, against the same ratio over the two-label cases of the
-# uncapped models (the rule picks by DAS's effect, not by this gap, so App. C.1 says where the gap sits), and where it
+# uncapped models (the rule picks by DAS's effect, not by this gap, so arXiv v1, App. C.1 says where the gap sits), and where it
 # lands after ten passes
 _one_fo = [r for m in FO for r in S["rows"][m] if r["main"] and r["defined"] and r["one_q"] and r.get("angle", {}).get("P")]
 _rat = np.array([r["excess"]["ce_p1"]["pt"] / r["angle"]["P"] for r in _one_fo]); _r1r = _r1["excess"]["ce_p1"]["pt"] / _r1["angle"]["P"]
@@ -247,8 +249,13 @@ put("figOneTen", f"{_r1['excess']['ce_p10']['pt']:.2f}"); put("figOneTopOos", f"
 # panel (a) of Section 5's figure (fig:readout): where cross-entropy lands as a share of the out-of-sample top, median over the
 # panel's cases; and the per-model medians of that share after ten passes
 put("roCeOfTopTen", rng([MODELS[m]["main"]["share_of_top"]["ce_p10"]["of_top_train"] for m in OK]))
+# the text (Section 5.1): the mean-effect objective, from random starts, reaches nearly all of the maximum effect after ten
+# passes (per-model medians), so the search, which also starts from the top eigenvector, climbs less than a percent further
+_effTop = [MODELS[m]["main"]["share_of_top"]["eff_p10"]["of_top_train"] for m in OK]
+put("roEffOfTopTen", rng([100 * x for x in _effTop], "{:.1f}"))
+assert all(0.99 < x <= 1.0 for x in _effTop), f"the text: less than a percent below the maximum effect ({_effTop})"
 
-# where the squared error lands (objective; Section 5.1; Appendix C.2, "The squared error ends near T"): from the same
+# where the squared error lands (objective; Section 5.1; arXiv v1, Appendix C.2, "The squared error ends near T"): from the same
 # starts, the per-pair squared error aimed at T. Its distance from T (median and upper quartile over the cases) and the cases
 # with room where cross-entropy DAS lies above it
 sq = [r["objective"]["p1"]["sq_T"] for r in rows]
@@ -284,7 +291,7 @@ def _steps(r):
     return _RJ[k][r["task"]]["steps_per_pass"]
 put("roSentSteps", f"{st.median(_steps(r) for r in _sent):.0f}")
 put("roOtherSteps", f"{st.median(_steps(r) for r in rows if r['group'] not in ('sentiment_templates', 'sentiment_templates_model_specific')):.0f}")
-# Gemma-2's trace test (trace; App. C.2 quotes it); the asserts check where the trace test and the ten-pass mean-effect test fail
+# Gemma-2's trace test (trace; arXiv v1, App. C.2 quotes it); the asserts check where the trace test and the ten-pass mean-effect test fail
 _of = lambda s_: s_.replace("/", " of ")  # noqa: E731
 if "gemma-2-9b" in OK:
     put("gmTraceOpposite", _of(MODELS["gemma-2-9b"]["main"]["trace"]["opposite_where_both_nonzero"]))
@@ -294,7 +301,7 @@ assert [m for m, v in _trace_main.items() if v["opposite_where_both_nonzero"].sp
        and all(v["base_closer_non_mirrored"] == 1 for m, v in _trace_main.items() if m.startswith("Llama")), "the text: where the trace test fails (one task in each Llama)"
 _eff10 = [m for m in OK if MODELS[m]["main"]["excess"]["eff_p10"]["above_in_room"] < MODELS[m]["main"]["excess"]["eff_p10"]["room"]]
 assert _eff10 == ["pythia-160m"], "after ten passes the mean-effect objective lies above T in every task with room but in Pythia-160m"
-# test pairs that also occur in training (App. C.1, "pairs shared by training and test"): every task directory of the
+# test pairs that also occur in training (arXiv v1, App. C.1, "pairs shared by training and test"): every task directory of the
 # per-model data (experiments/data/<model>/<group>/<task>/) and of the model-independent data (experiments/tasks/<source>/<task>/) is
 # scanned; the overlap is the same in every model (asserted), and only the tasks the text names have any. CausalGym's
 # pairs come from its released splits, which share none.
@@ -334,7 +341,7 @@ _kcm = [(m, t_, _ce_class(m, t_), _ce_class(m, t_ + "_disjoint")) for m in OK fo
 put("kuUp", sum((a, b) == ("includes", "above") for _, _, a, b in _kcm))
 assert [(m, t_) for m, t_, a, b in _kcm if a != b and (a, b) != ("includes", "above")] == [("Qwen2.5-1.5B", "NPIDeterminermono")] \
        and _ce_class("Qwen2.5-1.5B", "NPIDeterminermono") == "above", "the text: one case moves from above T to including it"
-# the held-out sets at the readout (Section 5.1, "Held-out evaluation", and App. C.3): per set, its defined
+# the held-out sets at the readout (Section 5.4, and arXiv v1, App. C.3): per set, its defined
 # cases, those whose top lies above T (room) and, among them, those where cross-entropy DAS lies above T, and cross-entropy's
 # median effect over T (every model, Gemma-2 with its cap)
 def _heldout(groups, pairs=None, models=OK):
@@ -360,7 +367,7 @@ put("hoGemmaRavel", _hoGR["n"]); put("hoGemmaRavelAbove", _hoGR["above"]); put("
 # CDAS's divergence over T, per-model medians (Section 5.1)
 put("roJsdMedian", rng([MODELS[m]["main"]["objective"]["p1"]["jsd_T"][0] for m in OK]))
 
-# the natural directions (natural; Section 5.3): on the two-label cases of the uncapped models, the
+# the natural directions (natural; Section 5.2): on the two-label cases of the uncapped models, the
 # exact effect over T of the readout gradient b-hat
 bh = [r["natural"]["exact_b_hat"][0] for r in rows_fo if r["one_q"] and r["natural"].get("exact_b_hat")]
 put("roBhatMedian", f"{st.median(bh):.3f}"); put("roBhatQone", f"{np.quantile(bh, 0.25):.3f}"); put("roBhatQthree", f"{np.quantile(bh, 0.75):.3f}")
@@ -369,7 +376,14 @@ put("roBhatMedian", f"{st.median(bh):.3f}"); put("roBhatQone", f"{np.quantile(bh
 # models: Spearman's rank correlations per model, and the angle's median error on the top
 angle_main = [MODELS[m]["main"]["angle"] for m in FO]
 put("roAngleCeSpearman", rng([v["ce_p1"]["spearman"][0] for v in angle_main if v.get("ce_p1")]))
-put("roAngleTopErr", rng([100 * (math.exp(v["top_train"]["quartiles_abs_log_err_angle"][1]) - 1) for v in angle_main if v.get("top_train")], "{:.1f}"))
+# the angle's error on the maximum effect: per model, the median of |P / x - 1| over the two-label cases whose maximum
+# effect's interval lies above zero (the cases of tab:firstorder's row)
+def angle_err(m):
+    e = [abs(r["angle"]["P"] / r["angle"]["x"]["top_train"]["pt"] - 1) for r in rows if r["model"] == m and r["one_q"]
+         and r["angle"]["P"] is not None and r["angle"]["x"].get("top_train") and r["angle"]["x"]["top_train"]["lo"] > 0]
+    return 100 * float(np.median(e)), len(e)
+put("roAngleTopErr", rng([angle_err(m)[0] for m in FO], "{:.1f}"))
+assert sum(angle_err(m)[1] for m in FO) == 794, "tab:firstorder: the angle's row covers 794 cases"
 # the angle test's comparison for cross-entropy DAS (angle): the angle against the best constant (the median of the other
 # constructions), per model; its strong form (the median log error's interval below the constant's) holds in every uncapped
 # model
@@ -379,14 +393,14 @@ assert all(v["ce_p1"]["strong_form"] for v in angle_main), "the angle (ce) does 
 _angle_out = [r for r in oneq_fo if not (r["angle"]["x"].get("ce_p1") and r["angle"]["x"]["ce_p1"]["lo"] > 0)]
 assert sum(v["ce_p1"]["tasks"] for v in angle_main) + len(_angle_out) == macros["roOneQFO"], "the angle's tasks are the one-question tasks of the uncapped models"
 
-# readout quantities and counterexamples (Section 4.3, App. A.5). (a) The measured angle against the one of Proposition 7
+# readout quantities and counterexamples (Section 4, App. A.13). (a) The measured angle against the one of Proposition 3
 # under one shared readout direction, on the test pairs of every two-label case of the uncapped models, from the saved
 # midpoint factors A = W Q and B = Delta Q (Q orthonormal; A_i . B_i is each pair's midpoint trace term, checked): the
 # class-signed mean gradient wbar = E[s w] and difference E[s Delta], against wbar and m = E[c Delta] with c_i = w_i . wbar / |wbar|^2,
 # each pair's coefficient along the shared direction, so that the proposition weights each difference by its gradient's size.
 # (b) Cross-entropy DAS (three starts) against the top eigenvector of the training pairs' midpoint M: per-model medians of |cos|
-# over the two-label cases (Section 5.3). (c) The label pairs of IOI with twenty names, the only tasks
-# without room (App. A.5). (d) CDAS's divergence over T, its range over the cases (App. A.5, "Objectives aimed at a target").
+# over the two-label cases (Section 5.2). (c) The label pairs of IOI with twenty names, the only tasks
+# without room (App. A.13). (d) CDAS's divergence over T, its range over the cases (App. A.13, "Objectives aimed at a target").
 # The two angles per task come from experiments/results/readout/derived_from_dirs.json, which experiments/score/derive_from_dirs.py reduces
 # from the saved directions (experiments/results/readout/dirs/)
 DFD = json.load(open(figdata.ROOT / "experiments/results/readout/derived_from_dirs.json"))["models"]
@@ -407,7 +421,7 @@ put("roIoiTwentyLp", rng(sorted({r["label_pairs"] for r in _ioi20}), "{:d}"))
 _jsd = [r["objective"]["p1"]["jsd_T"] for r in rows]
 put("roJsdMin", f"${min(_jsd):.2f}$"); put("roJsdMax", f"{max(_jsd):.2f}")
 
-# Gemma-2's cap (Section 5.2; Appendix C.4): its first-order numbers with the cap and
+# Gemma-2's cap (Section 5.3; Appendix A.14): its first-order numbers with the cap and
 # without it (the rows with arm "uncapped"), the scorer's cap_rank (experiments/score/score_adequacy.py: in its fully mirrored tasks, does
 # nu, computed before training from the raw logits, rank the cap's change delta of log(top / lambda_1)?) and the exploratory
 # mechanism (experiments/score/cap_mechanism.py)
@@ -423,7 +437,7 @@ if CAPPED:
     put("gmOtherTopOfLam", f"{min(np.median(v) for v in _orat.values()):.2f}--{max(np.median(v) for v in _orat.values()):.2f}")
     put("gmOtherTopOfLamMax", f"{max(max(v) for v in _orat.values()):.2f}")
     put("gmTopOfLam", f"{np.median([r['top_exact_T'][0] / r['lam_T'] for r in grows]):.2f}")
-    put("gmAngleTopErr", f"{100 * (math.exp(MODELS[g]['main']['angle']['top_train']['quartiles_abs_log_err_angle'][1]) - 1):.0f}")
+    put("gmAngleTopErr", f"{angle_err(g)[0]:.0f}")
     put("gmCeilingTasks", MODELS[g]["main"]["ceiling"]["tasks_above"])
     AD = json.load(open(figdata.ROOT / "experiments/results/score_adequacy.json"))
     put("gmCapRank", f"{AD['cap_rank']['main_test']['pt']:.2f}"); put("gmCapRankN", AD["cap_rank"]["main_test"]["tasks"])
@@ -450,8 +464,8 @@ if CAPPED:
     # without it, and their range in the other three large models (Llama-3.1-8B, Qwen2.5-7B, Pythia-6.9b), and how much of the
     # gap removing the cap closes
     HC = S["report"]["gemma_cap"]["diagnostics"]
-    _gc = S["report"]["gemma_cap"]["summaries"]["gemma capped"]["ceiling"]   # Table 5's second row as counts
-    assert f"{_gc['tasks_above'] / _gc['tasks']:.2f}" == f"{HC['ceiling_share']['capped']:.2f}", "Table 5: the share is these counts"
+    _gc = S["report"]["gemma_cap"]["summaries"]["gemma capped"]["ceiling"]   # arXiv v1, Table 5's second row as counts
+    assert f"{_gc['tasks_above'] / _gc['tasks']:.2f}" == f"{HC['ceiling_share']['capped']:.2f}", "arXiv v1, Table 5: the share is these counts"
     put("gmCeilAllAbove", _gc["tasks_above"]); put("gmCeilAllTasks", _gc["tasks"])
     for key, name, fmt_ in (("dev_mid", "Dev", "{:.3f}"), ("ceiling_share", "Ceiling", "{:.2f}"), ("angle_error", "Angle", "{:.3f}"),
                             ("grad_share", "Grad", "{:.5f}"), ("b_hat_adequacy", "Bhat", "{:.3f}")):
@@ -474,7 +488,7 @@ assert len(_ab) == macros["roCeAboveAll"]
 put("roAccUpCe", sum(r["accuracy"]["ce_minus_own"][1] > 0 for r in _ab)); put("roAccDownCe", sum(r["accuracy"]["ce_minus_own"][2] < 0 for r in _ab))
 put("roAccSatCe", sum(r["accuracy"]["own"] >= 1 - 1e-12 and r["accuracy"]["ce"] >= 1 - 1e-12 for r in _ab))   # every test pair right
 
-# the number-only control (Section 5.1, "A confound"): CausalGym's six number-agreement tasks
+# the number-only control (Section 5.4): CausalGym's six number-agreement tasks
 # re-paired so that only the subject's number changes (group number_only, in the main population), against the same tasks'
 # CausalGym pairs, per model: the median of cross-entropy DAS over T (three starts averaged); how many number-only tasks put it
 # above T by their interval; and the lemma-only pairs (group number_only_lemma, outside the population): their whole-input
@@ -492,15 +506,15 @@ put("noCe", rng(_no)); put("noCeParent", rng(_par))
 put("noAbove", sum(r["excess"]["ce_p1"]["above"] for r in rows if r["group"] == "number_only"))
 put("noTasks", sum(r["group"] == "number_only" for r in rows)); put("noLemma", f"{np.mean(_lem):.2f}".replace("-0.00", "0.00"))
 
-# the NPI decomposition (experiments/score/score_readout_decomp.py; Section 5.4, "Where cross-entropy does not exceed T", and
-# App. C.6), per model over Kumon & Yanaka's NPI constructions: the share of the top's log-odds gain that
+# the NPI decomposition (experiments/score/score_readout_decomp.py; Section 5.1, and
+# arXiv v1, App. C.6), per model over Kumon & Yanaka's NPI constructions: the share of the top's log-odds gain that
 # comes from lowering the base label, cross-entropy DAS's share below it, the gap on mirrored sets, the base label's median
 # probability, and whether the scorer's three predictions hold in every model
 dm = [m for m, v in D.items() if isinstance(v, dict)]
 put("npiModels", len(dm))
 put("npiTopShare", rng([D[m]["top_share_one"] for m in dm])); put("npiCeMinusTop", rng([-D[m]["ce_minus_top_one"] for m in dm]))
 put("npiGapMirrored", rng([abs(round(D[m]["gap_mirrored"], 2)) for m in dm])); put("npiPb", rng([D[m]["median_p_b_one"] for m in dm], "{:.3f}"))
-# on the mirrored sets, the per-model medians over the constructions as Figure 11 draws them: every model's two shares (top and
+# on the mirrored sets, the per-model medians over the constructions as arXiv v1, Figure 11 draws them: every model's two shares (top and
 # cross-entropy DAS) but Gemma-2-9B's, and Gemma-2-9B's two
 mir = {(m, d): st.median(v["mirrored"][d] for v in D[m]["per_task"].values()) for m in dm for d in ("top", "ce")}
 put("npiMirRest", rng([x for (m, _), x in mir.items() if m != "gemma-2-9b"]))
@@ -521,7 +535,7 @@ if "gemma-2-9b" in lg:
         put(f"npi{name}Gemma", fmt.format(G[key])); put(f"npi{name}OtherLarge", rng([o[key] for o in O], fmt))
     put("npiCeGainLarge", rng([G['ce']] + [o['ce'] for o in O], '{:.1f}'))
 
-# convergence (descriptive; Appendix C.2, "cross-entropy ends near its own optimum"): |cos| between cross-entropy DAS's three
+# convergence (descriptive; arXiv v1, Appendix C.2, "cross-entropy ends near its own optimum"): |cos| between cross-entropy DAS's three
 # random starts, pairwise, after one pass and after ten (derived_from_dirs.json, from the readout's saved directions)
 cs = {1: [], 10: []}
 for m in OK:
@@ -532,7 +546,7 @@ for m in OK:
 put("cvStartCosTen", f"{np.median(cs[10]):.3f}")
 put("cvStartCosOne", f"{np.median(cs[1]):.3f}")
 
-# the sentence-level bootstrap (a sensitivity analysis, experiments/results/score_readout_sentence.json; App. C.1, "intervals when
+# the sentence-level bootstrap (a sensitivity analysis, experiments/results/score_readout_sentence.json; arXiv v1, App. C.1, "intervals when
 # sentences repeat"): every row that shares a base or a source sentence is resampled together, and every changed reading is
 # counted
 SB = figdata.ROOT / "experiments/results/score_readout_sentence.json"
@@ -555,7 +569,7 @@ _nm = {"gpt2": "GPT-2 small", "pythia-160m": "Pythia-160m", "pythia-410m": "Pyth
 _ch = "; ".join(f"{_nm.get(m, m)}: " + ", ".join(r"\texttt{" + task.replace("_", r"\_") + "}" for _g, task in sb[m]["summary"]["objective"]["p1"]["sur_changed"])
                 for m in OK if m in sb and sb[m]["summary"]["objective"]["p1"]["sur_changed"])
 put("sbSqChangedText", "no classification of where the squared error ends up changes" if n3 == 0 else f"{n3} classifications of where the squared error ends up change ({_ch})")
-# cross-entropy's own optimum (experiments/results/readout_ce_law/, the scorer's sensitivity entry; Appendix C.2, "cross-entropy ends near its
+# cross-entropy's own optimum (experiments/results/readout_ce_law/, the scorer's sensitivity entry; arXiv v1, Appendix C.2, "cross-entropy ends near its
 # own optimum"): per model, the median |cos| between cross-entropy DAS after ten passes and cross-entropy's own best direction
 # (searched from the top eigenvector of the training pairs' midpoint M, f_top from_v1_mid), and how much more effect it has
 CL = figdata.ROOT / "experiments/results/readout_ce_law/score_readout_ce_law.json"
@@ -571,7 +585,7 @@ if cs_:
         put("cvOptGainNinetyLarge", rng([100 * (f4[m]["p90_e_over_ce10"] - 1) for m in lgm], "{:.0f}"))
         put("cvOptMaxLarge", f"{100 * (max(f4[m]['max_e_over_ce10'] for m in lgm) - 1):.0f}")
 
-# size within a family (experiments/results/score_scale.json; Section 5.4, "Model size", and App. C.7). The score's room_grows
+# size within a family (experiments/results/score_scale.json; Section 5.4, and arXiv v1, App. C.7). The score's room_grows
 # and excess_grows: does the larger size leave more room (rho = out-of-sample top / T) and report a larger excess (r = cross-entropy
 # DAS / T)? Its share_falls: does cross-entropy take a smaller share of the room (sigma = r / rho)? D is the median
 # over the family's common tasks of the per-task log ratio; the growth from the smallest to the largest size is written as the
@@ -603,7 +617,7 @@ for k in ("rho", "r"):
     assert abs(_b / _a - 1) < 1 / 6, f"the text: Pythia's {k} grows at about the same rate per doubling ({_a:.3f}, {_b:.3f})"
 pc1 = lambda x: f"${100 * (math.exp(x) - 1):.1f}$"   # noqa: E731
 put("ssLlamaRStep", pc1(_st["pt"])); put("ssLlamaRStepLo", pc1(_st["lo"])); put("ssLlamaRStepHi", pc1(_st["hi"]))
-# Qwen2.5-32B (App. C.7): the same three tests on the step from 7B to 32B (room_grows, excess_grows,
+# Qwen2.5-32B (arXiv v1, App. C.7): the same three tests on the step from 7B to 32B (room_grows, excess_grows,
 # share_falls); the room's, the excess's and cross-entropy's share's change, median per-task percentages with their intervals
 _q = json.load(open(SS))["qwen32"]; _s3, _s4 = "Qwen2.5-7B", "Qwen2.5-32B"
 for key, nm in (("rho", "Rho"), ("r", "R")):
@@ -613,12 +627,12 @@ _d = _q["D"][f"sigma:{_s3}->{_s4}"]
 put("ssThirtySigma", f"{100 * (1 - math.exp(_d['pt'])):.0f}"); put("ssThirtyTasks", _q["common_tasks"])
 put("ssThirtySigmaLo", f"{100 * (1 - math.exp(_d['hi'])):.1f}"); put("ssThirtySigmaHi", f"{100 * (1 - math.exp(_d['lo'])):.1f}")
 assert _q["room_grows"] and _q["excess_grows"] and _q["share_falls"], "the text: all three hold from 7B to 32B"
-# the text (Section 5.4 and App. C.7): the untrained top of the range, lambda1/T (median per size over the common tasks), grows at every step,
+# the text (Section 5.4 and arXiv v1, App. C.7): the untrained top of the range, lambda1/T (median per size over the common tasks), grows at every step,
 # in each family and from Qwen2.5-7B to 32B
 for _f, _v in json.load(open(SS))["families"].items():
     _l = [_v["reports"][m]["median_lambda1_over_T"] for m in _v["sizes"]]
     assert all(b_ > a_ for a_, b_ in zip(_l, _l[1:])), f"the text: lambda1/T grows at every step in {_f} ({_l})"
-# Appendix C.7 prints these medians, so the text's claim has its numbers
+# arXiv v1, Appendix C.7 prints these medians, so the text's claim has its numbers
 for _f, _key in (("Pythia", "Pythia"), ("Qwen2.5", "Qwen"), ("Llama", "Llama")):
     _l = [ss[_f]["reports"][m]["median_lambda1_over_T"] for m in ss[_f]["sizes"]]
     put(f"ssLam{_key}", f"{_l[0]:.2f}, {_l[1]:.2f} and {_l[2]:.2f}")
@@ -641,7 +655,7 @@ RCAP = [m for m in RM if m in CAPPED]; RFO = [m for m in RM if m not in CAPPED];
 ALLK = ["1", "2", "4", "16", "64", "q", "D-1"]; KS = ["2", "4", "16", "64"]
 big = lambda n: f"{n:,}".replace(",", "{,}")                                        # noqa: E731
 put("rkModels", len(RM))
-# the ceiling (Theorem 5(iii)): no start at any rank and budget significantly above K_k outside the
+# the ceiling (Theorem 2(iii)): no start at any rank and budget significantly above K_k outside the
 # cap; under Gemma-2's cap, the starts above it per rank
 assert sum(RM[m]["main"]["ceiling_k"][k]["above"] for m in RFO for k in ALLK) == 0, "the text: no start above K_k outside the cap"
 put("rkCeilTests", big(sum(RM[m]["main"]["ceiling_k"][k]["tests"] for m in RFO for k in ALLK)))
@@ -681,12 +695,16 @@ _miss1 = _na({"1"})
 assert _na({"2", "4", "16", "64", "q"}) - _miss1 == {(m, t) for m, t, _ in _lostc}, \
        "the text: every case not above T at a larger rank is a rank-one miss or one of those three"
 assert all(t.startswith("NPI") or (m, t) == ("pythia-160m", "sentiment_classification") for m, t in _miss1), "the rank-one misses"
-# the two-label cases, one question (one_question_ratios; Proposition 7): the top, K_k and cross-entropy at rank k against
+# the two-label cases, one question (one_question_ratios; Proposition 3): the top, K_k and cross-entropy at rank k against
 # rank one, uncapped models and Gemma-2 apart
 _oq_ratios = lambda key, ms, ks: [RM[m]["main"]["one_question_ratios"][k][key]["median"] for m in ms for k in ks]   # noqa: E731
 put("rkTopRatio", rng(_oq_ratios("top_ratio", RFO, KS), "{:.3f}")); put("rkTopRatioCap", rng(_oq_ratios("top_ratio", RCAP, KS), "{:.3f}"))
 put("rkKGain", rng([100 * x for x in _oq_ratios("K_gain_T", RFO, KS)], "{:.1f}"))
 put("rkCeRatio", rng(_oq_ratios("ratio_ce_p1", RFO, KS), "{:.2f}")); put("rkCeRatioSixtyFour", rng(_oq_ratios("ratio_ce_p1", RFO, ["64"]), "{:.2f}"))
+# the text (Section 5.4): at rank D-1, every direction but one, cross-entropy keeps its rank-one effect (Proposition 8 leaves the
+# ceiling where it is below rank D)
+put("rkCeRatioDOne", rng(_oq_ratios("ratio_ce_p1", RFO, ["D-1"]), "{:.2f}"))
+assert all(0.95 < x < 1.05 for x in _oq_ratios("ratio_ce_p1", RFO, ["D-1"])), "the text: rank D-1 keeps the rank-one effect"
 # several questions: IOI with twenty names, without room at rank one, gains room beyond it and DAS lies above T there
 _nr = {k: (sum(RM[m]["main"]["excess_k"][k]["p1"].get("no_room_at_one", 0) for m in RM),
            sum(RM[m]["main"]["excess_k"][k]["p1"].get("no_room_at_one_above", 0) for m in RM)) for k in ("16", "64", "q")}
@@ -756,7 +774,7 @@ put("rkKfMax", f"{100 * (max(max(_kfx[k]) for k in _kr) - 1):.1f}")
 
 # the cross-entropy law's direction test (the scorer's alignment, experiments/results/readout_ce_law/score_readout_ce_law.json): whether first
 # order predicts the direction of cross-entropy DAS's off-top part. It is untestable in every model (the scorer's noise floor
-# removes every task), as Appendix C.2, "cross-entropy ends near its own optimum", says
+# removes every task), as arXiv v1, Appendix C.2, "cross-entropy ends near its own optimum", says
 _CL = json.load(open(figdata.ROOT / "experiments/results/readout_ce_law/score_readout_ce_law.json"))
 assert all(v["alignment"]["held"] is None for m, v in _CL.items() if m != "tiers" and "alignment" in v), "the alignment test with the floor is untestable everywhere"
 # the same paragraph's last sentence: on fully mirrored test sets a pair and its mirror cancel the softmax
@@ -778,7 +796,7 @@ assert max(_sv) < 1e-4, f"first order's off-top part on mirrored sets is not rou
 put("ceSinCe", f"{min(np.median(v) for v in _sce.values()):.2f}--{max(np.median(v) for v in _sce.values()):.2f}")
 
 # the first-order ranking (the scorer's excess_rank) on CausalGym's 29 tasks in the six small models (the set small_causalgym,
-# experiments/results/inside_sets/small_causalgym.post.json; Section 6.1 and App. D.3): does the first-order
+# experiments/results/inside_sets/small_causalgym.post.json; Section 6.2 and arXiv v1, App. D.3): does the first-order
 # excess rank where DAS exceeds the network better than the best untrained comparator chosen on each map? Over constructions;
 # seven comparators (the layer among them) and, at door cells, nine (with the norm of the input change and that norm over the
 # layer's mean). Both forms are written, since the ranking holds only where both hold
@@ -801,8 +819,8 @@ assert _dd["minus_D"]["lo"] > 0 and _dd["minus_D_layer"]["lo"] > 0 and _dd["spea
        "the text: at door cells first order beats the norm, and its correlation rises with the attention share"
 assert abs(_dd["theory_rho_door"]["mean"] - _cg29_rank_parts["theory_rho"]["mean"]) < 0.05, "the text: about as well at door cells"
 
-# the first-order ranking (excess_rank) on the full grid (the set small_all: 78 tasks in the six small models; Section 6.1, "Prediction
-# before training", and App. D.3), the same readings as on small_causalgym: the form against the best of seven
+# the first-order ranking (excess_rank) on the full grid (the set small_all: 78 tasks in the six small models; Section 6.2, "Prediction
+# before training", and arXiv v1, App. D.3), the same readings as on small_causalgym: the form against the best of seven
 # untrained predictors per map and, at door cells, of nine, over constructions and over maps; its parts
 # (experiments/score/inside_excess_rank.py --set=small_all): first order's own mean rank correlation, each single predictor's, the
 # per-map best of seven's, and at door cells first order's lead over the norm of the input change and over it relative to its
@@ -835,7 +853,7 @@ put("gridModelsBelow", sum(v["strong"]["excess_rank_ce"]["map_level"][2] < 0 for
 _other_rank = json.load(open(figdata.ROOT / "experiments/results/inside_sets/small_other.post.json"))["pooled"]["with_sst"]["strong"]["excess_rank_ce"]["construction_level"]
 put("gotherRankSevenC", _m(_other_rank[0])); put("gotherRankSevenCLo", _m(_other_rank[1])); put("gotherRankSevenCHi", _m(_other_rank[2]))
 
-# inside the network (Section 6 and App. D.1): the set small_all, the full grid of 78 tasks in the six
+# inside the network (Section 6 and arXiv v1, App. D.1): the set small_all, the full grid of 78 tasks in the six
 # small models. The population is the post scorer's (small_all.post.json's cell_classes: live cells that are not degenerate, in
 # maps that enter), and the post scorer recounts false discovery over it per model. Section 6's figures draw the running
 # example's map (paper/scripts/fig_guide_b.py, fig_guide_d.py, fig_guide_f.py).
@@ -851,9 +869,19 @@ put("inExcludedMaps", len(_post["excluded_maps"])); put("inDegenerate", _post["d
 cells = [c for m in si["cells"] for c in si["cells"][m]]
 assert len(cells) == len(_POP) == sum(v["counts"]["live_cells"] for v in pmods.values())
 put("inLive", len(cells)); put("inCeAboveG", sum(v["counts"]["above_own"]["G"]["above_bh"] for v in pmods.values()))
+# the text (App. B, Sites): 468 maps of the six smallest models, of which inMaps meet a case's conditions, holding 20,286 reached
+# cells, of which inDegenerate are left out
+assert _post["pooled"]["with_sst"]["maps"] + len(_post["excluded_maps"]) == 468 and len(cells) + _post["degenerate_cells"] == 20286
+# the text (Section 6, its opening and 6.1): the running example's verb at layer 10 (hidden state 11, region 3) has G = 0.09 T and
+# cross-entropy 0.86 T, so it lies 0.77 T above G, "larger than usual": above the upper quartile of e - G over all cells, whose
+# median is arXiv v1, Table 3's 0.11
+_verb = [c for c in cells if c["model"] == "Qwen2.5-0.5B" and c["task"] == "sentiment_movie" and c["cell"] == "L11r3"]
+assert len(_verb) == 1 and f"{_verb[0]['G_T']:.2f}" == "0.09" and f"{_verb[0]['ce_T']:.2f}" == "0.86", _verb
+_vx, _cx = _verb[0]["ce_T"] - _verb[0]["G_T"], np.array([c["ce_T"] - c["G_T"] for c in cells])
+assert f"{_vx:.2f}" == "0.77" and _vx > np.percentile(_cx, 75) and f"{np.median(_cx):.2f}" == "0.11", (_vx, np.percentile(_cx, 75))
 # cross-entropy DAS above the network's own interchange G (the scorer's above_own), and above G*, its best context, chosen on the
 # training pairs and measured on the test pairs (chosen on the pairs it is read on, a maximum over contexts is pushed up;
-# above_own's Gstar_train); the count with the test-chosen context is written beside it (App. D.1)
+# above_own's Gstar_train); the count with the test-chosen context is written beside it (arXiv v1, App. D.1)
 put("inCeAboveGstar", sum(v["counts"]["above_own"]["Gstar_train"]["above_bh"] for v in pmods.values()))
 put("inCeAboveGstarTest", sum(v["counts"]["above_own"]["Gstar_test"]["above_bh"] for v in pmods.values()))
 sys.path.insert(0, str(figdata.ROOT / "experiments/lib")); from measure import bh as _bh, boot_counts  # noqa: E402
@@ -868,18 +896,18 @@ _fpm = {m: v["forms"] for m, v in _FM["models"].items()}
 for n, K in (("pos", "Pos"), ("signed", "Signed"), ("cons", "Cons")):
     put(f"inNp{K}", rng([v[n]["share"] for v in _fpm.values()]))
 # Section 6's sentence covers the three forms at once: the range of the per-model shares over all three, and the band their
-# per-model 95% intervals lie in (App. D.5)
+# per-model 95% intervals lie in (arXiv v1, App. D.5)
 put("inNpAll", rng([v[n]["share"] for v in _fpm.values() for n in ("pos", "signed", "cons")]))
 put("inNpBandLo", f"{min(v[n]['lo'] for v in _fpm.values() for n in ('pos', 'signed', 'cons')):.2f}")
 put("inNpBandHi", f"{max(v[n]['hi'] for v in _fpm.values() for n in ('pos', 'signed', 'cons')):.2f}")
 assert min(v[n]["lo"] for v in _fpm.values() for n in ("pos", "signed", "cons")) >= 0.495, "the text: about half or more in every form"
 # the small models on the three tasks the large ones were mapped on (the set small_npi_fg_agr), for the large models' like-for-like
-# comparison (Section 6.1)
+# comparison (Section 6.2)
 _F1a = json.load(open(figdata.ROOT / "experiments/results/inside_sets/small_npi_fg_agr_forms.post.json"))
 put("inThreeLive", _F1a["pooled"]["live"]); put("inThreeAboveG", _F1a["pooled"]["above_G_bh"])
 put("inThreeNotProduced", rng([v["forms"]["pos"]["share"] for v in _F1a["models"].values()]))
 put("inThreeThroughAttn", rng([v["forms"]["pos"]["through_attention_of_it"] for v in _F1a["models"].values()]))
-# the per-source reading (Section 6.1): the syntactic sources (CausalGym, Kumon,
+# the per-source reading (Section 6.2): the syntactic sources (CausalGym, Kumon,
 # number-only) and the others, each source's share of cells where DAS lies above G after false-discovery control per model
 _SRCS = _FM["sources"]
 _syn = ("CausalGym", "Kumon", "number-only"); _oth = ("RAVEL", "IOI", "SST", "sentiment")
@@ -889,16 +917,16 @@ put("inAboveOther", rng([100 * _SRCS[k]["above_G_bh"] / _SRCS[k]["live"] for k i
 # how far DAS lies above G at those cells, in T: the median and quartiles
 _ex = np.array([c["ce_T"] - c["G_T"] for c in _sig])
 put("inExcessMed", f"{np.median(_ex):.2f}"); put("inExcessQone", f"{np.quantile(_ex, 0.25):.2f}"); put("inExcessQthree", f"{np.quantile(_ex, 0.75):.2f}")
-# effect-seeking DAS above the first-order top (the scorer's ceiling; Section 6.1 and App. D.3)
+# effect-seeking DAS above the first-order top (the scorer's ceiling; Section 6.2 and arXiv v1, App. D.3)
 put("inCeilBH", sum(v["counts"]["ceiling"]["above_bh"] for v in pmods.values()))
-# the counting rules the text states (App. D.1, "cells and quantities"): raw per-cell intervals beside the
+# the counting rules the text states (arXiv v1, App. D.1, "cells and quantities"): raw per-cell intervals beside the
 # false-discovery counts
 put("inCeAboveGRaw", sum(v["counts"]["above_own"]["G"]["above"] for v in pmods.values()))
 put("inCeAboveGstarRaw", sum(v["counts"]["above_own"]["Gstar_train"]["above"] for v in pmods.values()))
 put("inCeilRaw", sum(any(x["above"] for x in c["ceiling"].values()) for c in cells))
 _ceiling_cells = [c for m in si["cells"] for c, r in zip(si["cells"][m], _bh([c["ceiling_p"] for c in si["cells"][m]], 0.025)) if r]
 assert len(_ceiling_cells) == macros["inCeilBH"]
-# Section 6.2, the share through attention, with no threshold on G/T. The share of DAS's summed effect beyond the
+# Section 6.3, the share through attention, with no threshold on G/T. The share of DAS's summed effect beyond the
 # network's own in its best context, and that part's share through attention (each cell's excess weighted by the
 # share of DAS's effect freezing removes, clipped to [0, 1], 0 where DAS's interval holds 0), per model; where in G* the
 # not-produced effect lies (the G* below which half of it lies, a quantile of the data); and the rank correlation of G* with
@@ -913,7 +941,7 @@ for m in sorted(si["cells"]):
     _rho.append(_spr([c["Gstar_train_T"] for c in cz], [c["attention_share"]["s_das"] for c in cz])[0])
 assert max(_rho) < 0, "the text: the less the network carries, the more of DAS's effect runs through attention"
 put("inThroughAttnOfNotProduced", rng(_at)); put("inAttnRho", f"${min(_rho):.2f}$ to ${max(_rho):.2f}$")
-# the large models (the set large_npi_fg_agr, experiments/results/inside_sets/large_npi_fg_agr.json and .post.json; Section 6.1): the four large models on Section 6's three tasks, described without tests (three maps per model); the same
+# the large models (the set large_npi_fg_agr, experiments/results/inside_sets/large_npi_fg_agr.json and .post.json; Section 6.2): the four large models on Section 6's three tasks, described without tests (three maps per model); the same
 # counts and shares, computed as above, beside the small models'. Gemma-2, whose logits are capped, is given apart and enters
 # no pooled number.
 _large_set = json.load(open(figdata.ROOT / "experiments/results/inside_sets/large_npi_fg_agr.json")); _large_post = json.load(open(figdata.ROOT / "experiments/results/inside_sets/large_npi_fg_agr.post.json"))
@@ -955,7 +983,7 @@ for r in raw:
     r["Gs"] = sc_[r["key"]]["Gstar_train_T"]
 A_ = lambda k: np.array([r[k] for r in raw])  # noqa: E731
 G_, Gfr_ = A_("G"), A_("G_fr")
-# the target decides (Section 6.3 and App. D.6): the objectives
+# the target decides (Section 6.1 and arXiv v1, App. D.6): the objectives
 # over every live cell, without classes, each one's median distance from G and a least-squares line on G; cross-entropy and
 # the G-aimed squared error from three starts, the T-aimed squared error and the divergence from the first, and u-hat
 # (u-hat outside IOI, whose class sign follows the base type and does not fix IOI's answer, as for its sums below)
@@ -972,7 +1000,7 @@ _nzT = np.array([_FM["sqT_nonzero"]["/".join(r["key"])] for r in raw], float)
 _xT = np.maximum(A_("sqT") - A_("Gs"), 0)
 _sT = _nzT * np.nan_to_num(np.clip(1 - A_("sqT_fr") / np.where(np.abs(A_("sqT")) > 1e-9, A_("sqT"), np.nan), 0, 1))
 put("inSqTAttn", f"{(_sT * _xT).sum() / _xT.sum():.2f}")
-# freezing over every live cell, summed (Section 6.2): what the network's own
+# freezing over every live cell, summed (Section 6.3): what the network's own
 # interchange keeps, what freezing removes of DAS's effect and of its excess over G
 put("inOwnKeep", f"{Gfr_.sum() / G_.sum():.2f}")
 put("inCeAttnAll", f"{1 - A_('ce_fr').sum() / A_('ce').sum():.2f}")
@@ -985,7 +1013,7 @@ put("inAttDirect", rng([v["attention_direct"]["share"] for v in _CK["models"].va
 put("inNpCtx", rng([v["not_produced_in_context"]["share"] for v in _CK["models"].values()]))
 put("inAboveGstarCtx", _CK["pooled"]["above_gstar_in_context"])
 put("inRowExcess", f"{_CK['pooled']['excess_over_G_removed']['readout_row']:.2f}")
-# at the off-route cells: the share of DAS's summed effect that freezing only the readout position's row removes (App. D.5:
+# at the off-route cells: the share of DAS's summed effect that freezing only the readout position's row removes (arXiv v1, App. D.5:
 # most of the off-route effect runs through that row)
 _orr = _CK["off_route_removed"]; assert _orr["readout_row"] > 0.5
 put("inOffRowRemoved", f"{_orr['readout_row']:.2f}")
@@ -1001,7 +1029,7 @@ for k, K in (("bis", "Bis"), ("uh", "Uhat"), ("bh", "Bhat")):
 # off-route (Section 6), three ways without a threshold (experiments/score/inside_forms_post.py): G*'s interval not above 0, DAS's
 # above 0, and the paired interval of (DAS - G*)/T above 0; the indeterminate rest beside. How small G* is there (its upper
 # bound), how large DAS is, and what freezing removes of it, summed; the zero class (G*'s interval not above 0) for the
-# objectives aimed at T or at the source run: their medians, their attention shares and their largest effect (Section 6.3 and App. D.6)
+# objectives aimed at T or at the source run: their medians, their attention shares and their largest effect (Section 6.1 and arXiv v1, App. D.6)
 _ZC = _FM["zero_cells"]; _X = {tuple(k.rsplit("/", 2)): v for k, v in _ZC.items()}
 _z = [r for r in raw if r["key"] in _X]; _off = [r for r in _z if _X[r["key"]]["cls"] == "off"]
 assert len(_z) == _FM["pooled"]["gstar_zero"] and len(_off) == _FM["pooled"]["off_route"]
@@ -1015,6 +1043,11 @@ put("inOffRouteGstarHi", f"{np.median(_gh):.3f}"); put("inOffRouteGstarHiNinety"
 put("inOffRouteBelowZero", sum(g_ < 0 for g_ in _gh))
 put("inOffRouteDasMed", f"{np.median([r['ce'] for r in _off]):.2f}"); put("inOffRouteDasNinety", f"{np.quantile([r['ce'] for r in _off], 0.9):.2f}")
 put("inOffRouteAttn", f"{1 - sum(r['ce_fr'] for r in _off) / sum(r['ce'] for r in _off):.2f}")
+# the text (Section 8): arXiv v1, Table 4's off-route rows, "I" at layer 16 (hidden state 17) typical of off-route cells (inside their
+# middle half), the doctor template's "very" at layer 12 (13) in their top tenth
+_oce = np.array([r["ce"] for r in _off]); _orow = {tuple(r["key"]): r["ce"] for r in _off}
+_oI, _oV = _orow[("Qwen2.5-0.5B", "sentiment_movie", "L17r2")], _orow[("Qwen2.5-0.5B", "sentiment_medical", "L13r2")]
+assert np.percentile(_oce, 25) < _oI < np.percentile(_oce, 75) and _oV > np.percentile(_oce, 90), (_oI, _oV)
 put("inZeroSqT", f"{np.median([r['sqT'] for r in _z]):.2f}"); put("inZeroJsd", f"{np.median([r['jsd'] for r in _z]):.2f}")
 put("inZeroSqTAttn", f"{1 - sum(r['sqT_fr'] for r in _z) / sum(r['sqT'] for r in _z):.2f}")
 put("inZeroJsdAttn", f"{1 - sum(r['jsd_fr'] for r in _z) / sum(r['jsd'] for r in _z):.2f}")
@@ -1052,7 +1085,7 @@ for (m, t) in sorted({(c["model"], c["task"]) for c in _sig}):
 assert len(_acc_ce) == macros["inCeAboveG"]
 put("inAccUpCe", int(_cnt["up"])); put("inAccDownCe", int(_cnt["down"])); put("inAccSatCe", int(_cnt["sat"]))
 put("inAccCeMed", f"{np.median(_acc_ce):.2f}"); put("inAccOwnMed", f"{np.median(_acc_own):.2f}")
-# where first order holds (the scorer's trace; App. D.3): per model the median midpoint trace over G and
+# where first order holds (the scorer's trace; arXiv v1, App. D.3): per model the median midpoint trace over G and
 # how often it is closer to G than the base-point trace, over the population's cells; the largest per-layer median overshoot;
 # the exact effect over its first-order value, per model the median over cells of the ratio of their means (as the text reads it:
 # a ratio of sums is dominated by the few large cells), for the untrained directions (the mean difference, the readout gradient,
@@ -1083,7 +1116,7 @@ for (m, t) in sorted({(c["model"], c["task"]) for c in cells}):
                 _fom.setdefault((m, k_), []).append(float(ex_ / fo_))
 put("inFoUntrained", rng([float(np.median(_fom[(m, k_)])) for m in si["cells"] for k_ in ("u_hat", "b_hat", "bisector", "v1_mid")]))
 put("inFoDas", rng([float(np.median(_fom[(m, "das_ce")])) for m in si["cells"]]))
-# the route by family (Section 6.2 and App. D.5; the families of experiments/score/inside_set_post.py): negative
+# the route by family (Section 6.3 and arXiv v1, App. D.5; the families of experiments/score/inside_set_post.py): negative
 # polarity and filler-gap are CausalGym's npi_ and filler_gap_ tasks and Kumon's NPI and FG constructions, agreement is
 # CausalGym's agr_ tasks and number-only agreement. Per model, the median share of DAS's effect that freezing removes (attention_share's
 # s_das) over the population's cells where it is defined (DAS's interval excludes 0); and the post scorer's reading per
@@ -1096,8 +1129,8 @@ _oth = lambda m: [c["attention_share"]["s_das"] for c in si["cells"][m] if c["ta
                   and c.get("ce_nonzero") and c["attention_share"].get("s_das") is not None]
 put("inSdasOther", rng([float(np.median(_oth(m))) for m in si["cells"]]))
 assert all(_post["npi_fg_reading"][k]["holds_every_model"] for k in ("causalgym", "kumon_number_only")), "the text: in every model, in both sources"
-# the first-order description of Proposition 8 (the door) in the first block that reads the site (the scorer's door_adequacy;
-# App. D.4): per model the median over the population's door cells (the scorer's own median counts degenerate
+# the first-order description of Proposition 7 (the door) in the first block that reads the site (the scorer's door_adequacy;
+# Section 6.3): per model the median over the population's door cells (the scorer's own median counts degenerate
 # cells)
 put("inDoorFirstOrder", rng([float(np.median([c["door_adequacy"]["own_adequacy_corr"] for c in si["cells"][m] if c.get("door") and c.get("door_adequacy")
                                               and c["door_adequacy"].get("own_adequacy_corr") is not None])) for m in si["cells"]]))
@@ -1105,7 +1138,7 @@ put("inDoorFirstOrder", rng([float(np.median([c["door_adequacy"]["own_adequacy_c
 # post scorer over the population
 put("inDoorBlockLShare", rng([100 * v["door_block"]["argmax_in_block_L"] / v["door_block"]["door_cells"] for v in pmods.values()], "{:.0f}"))
 
-# OwnEffect against the measurement scripts on GPT-2 (experiments/scripts/owneffect_repro.py; App. F): the tasks, maps,
+# OwnEffect against the measurement scripts on GPT-2 (experiments/scripts/owneffect_repro.py; arXiv v1, App. F): the tasks, maps,
 # cells and effects compared, and the largest absolute differences
 OE = figdata.ROOT / "experiments/results/owneffect_repro/owneffect_repro_gpt2.json"
 oe = json.load(open(OE)); tot = oe["total"]
@@ -1145,15 +1178,15 @@ assert set(_n2) == {"Kumon", "number-only", "RAVEL", "IOI", "SST", "sentiment"},
 assert min(_a2[k] / _n2[k] for k in _n2) > 0.5, "the abstract: above at most cells in every source"
 
 # the sentiment re-run's test prompts per model, their range over the seven models (experiments/results/score_sentiment_reread.json;
-# App. B.1)
+# arXiv v1, App. B.1)
 _SR = json.load(open(figdata.ROOT / "experiments/results/score_sentiment_reread.json"))["models"]
 put("srTestPrompts", rng([v["n_test"] for v in _SR.values()], "{:d}"))
 # the max-type band resamples blocks of two neighbouring prompts: their number per model
 put("srBlocks", rng([int(np.ceil(v["n_test"] / 2)) for v in _SR.values()], "{:d}"))
 
-# appendix numbers: the sentiment templates' distinct sentences, over the main population's templates that reuse them (App. C.1,
+# appendix numbers: the sentiment templates' distinct sentences, over the main population's templates that reuse them (arXiv v1, App. C.1,
 # "intervals when sentences repeat"); the maps of small_causalgym; how long a map took, from the run records of the maps
-# small_causalgym and small_other score (experiments/logs/inside_*/done.json, the latest run per map; App. B.5)
+# small_causalgym and small_other score (experiments/logs/inside_*/done.json, the latest run per map; arXiv v1, App. B.5)
 _sn, _snt = [], set()
 for m in OK:
     for r in S["rows"][m]:
@@ -1170,7 +1203,7 @@ _und = {r["task"] for m in OK if m in sb for r in sb[m]["tasks"] if str(r.get("g
 assert _und == _snt, (sorted(_und), sorted(_snt))
 # the other sources alone (the set small_other): which forms of the first-order reading hold there (checked, not written)
 _other_strong = json.load(open(figdata.ROOT / "experiments/results/inside_sets/small_other.post.json"))["pooled"]["with_sst"]["strong"]
-# the text (App. D.4, "Where the attention to the site rises"): on the main set small_all too, the door predictor does not rank the cells better
+# the text (arXiv v1, App. D.4, "Where the attention to the site rises"): on the main set small_all too, the door predictor does not rank the cells better
 # than the best of the three simple predictors (the norm of the input change, the attention weight, -G), map level, pooled
 _dd = json.load(open(figdata.ROOT / "experiments/results/inside_sets/small_all.post.json"))["pooled"]["with_sst"]["strong"]["door_predictor_diff"]["map_level"]
 assert _dd[2] < 0, f"the text: the door predictor does not beat the best of the three simple predictors on small_all ({_dd})"
@@ -1191,7 +1224,7 @@ _hh = [v[1] for v in _last.values()]
 put("inMapHours", f"{min(_hh):.2f}--{max(_hh):.1f}"); put("inMapHoursMed", f"{np.median(_hh):.1f}")
 
 # CausalGym's own code on the GPU, as released and with the position fix, on the 19 shifted tasks and two aligned controls,
-# Pythia 14M-410M (experiments/score/score_causalgym_rerun.py, its readings with intervals; Appendix E.2). The re-run scorer's readings:
+# Pythia 14M-410M (experiments/score/score_causalgym_rerun.py, its readings with intervals; arXiv v1, Appendix E.2). The re-run scorer's readings:
 # the instrument (the deterministic methods give identical rows in both conditions on the aligned controls); fix_change, how the fix
 # changes the mean difference over vanilla, and fix_level, where the fixed mean difference lies against vanilla; replication, the tasks
 # whose released score rounds to the published value, per method; das_with_fix, DAS above vanilla and above the best other method
@@ -1217,7 +1250,7 @@ put("cgrCleftFour", rng([_cl[k] for k in ("mean", "pca", "kmeans", "probe_0", "p
 
 # where a swap reads the source at another absolute position (the maps' per-pair aligned flag: equal length and equal region
 # ends): CausalGym's 29 tasks in the six small models' four tokenizers (Pythia's three share one), on the test pairs
-# (App. B.2). The tasks misaligned on every pair are the ones with a region empty
+# (arXiv v1, App. B.2). The tasks misaligned on every pair are the ones with a region empty
 # in some row (experiments/lib/regions.py), read from the pinned CausalGym snapshot
 TOKZ = {"gpt2": "gpt2", "pythia-160m": "pythia", "pythia-410m": "pythia", "pythia-1b": "pythia", "SmolLM2-360M": "smollm2",
         "Qwen2.5-0.5B": "qwen2.5"}
@@ -1244,13 +1277,13 @@ put("tokNumLo", round(100 * min(_num))); put("tokNumHi", round(100 * max(_num)))
 put("tokGenLo", round(100 * min(_gen))); put("tokGenHi", round(100 * max(_gen)))
 put("tokEmpty", len(_empty)); put("tokTokenizers", len(set(TOKZ.values())))
 
-# Section 7's sentiment paragraph, Section 3's partial-cut sentence and Remark 4 on partial cuts (the sentiment direction
+# Section 7's sentiment paragraph, Section 3's partial-cut sentence and Remark \p@remark 1 on partial cuts (the sentiment direction
 # re-run with the authors' code on seven models x three starts, experiments/results/score_sentiment_reread.json). The scorer's
 # readings: published_value, the published Pythia-1.4b value lies inside our band at the selected layer; above_100, a model significantly above
 # 100% (every start); Y3, the network's own interchange at the adjective and verb positions (a partial cut), per layer
 SR = json.load(open(figdata.ROOT / "experiments/results/score_sentiment_reread.json"))["models"]
 _published_value = SR["pythia-1.4b"]["published_value"]; assert _published_value["consistent_with"], "published_value"
-# one interval per object: the band that Table 10 and Figure 9(c) show for this cell (published_value's own interval differs by
+# one interval per object: the band that arXiv v1, Table 10 and Figure 8(c) show for this cell (published_value's own interval differs by
 # resampling scheme)
 _b14 = SR["pythia-1.4b"]["block2"]["mean"]
 assert _b14["lower"] <= _published_value["published"] <= _b14["upper"], "the published value lies inside the band as well"
@@ -1273,7 +1306,7 @@ _vd = {m: v["block2"]["mean"]["against_100"] for m, v in SR.items() if "block2" 
 assert "above" not in _vd.values(), "the text: no direction lies above 100% once the layer's choice is counted"
 put("srModels", len(_vd)); put("srIndist", sum(x == "indistinguishable" for x in _vd.values())); put("srBelow", sum(x == "below" for x in _vd.values()))
 # Section 7.3: the models whose band includes 100% in every start with and without the small-sample factor (every one but
-# Pythia-410m); and the Bonferroni reading (Table 10's Bonferroni-t) includes 100% at Pythia-410m only through the same
+# Pythia-410m); and the Bonferroni reading (arXiv v1, Table 10's Bonferroni-t) includes 100% at Pythia-410m only through the same
 # correction: with the normal quantile and no sqrt(u/(u-1)) its lower bound lies above 100% in every start
 _ks = ("mean", "seed0", "seed1", "seed2")
 _ind2 = [m for m, v in SR.items() if "block2" in v and all(v["block2"][k]["against_100"] == "indistinguishable"
@@ -1292,10 +1325,11 @@ _o = SR["pythia-410m"]["own_E1_per_layer"]; _t2 = sorted(_o.items(), key=lambda 
 assert [m for m, v in SR.items() if any(x["ci"][0] > 100 for x in v.get("own_E1_per_layer", {}).values())] == ["pythia-410m"], "the text: only in Pythia-410m does the network's own interchange lie above 100%"
 _L = sorted(int(L) for L, _ in _t2)                                     # a hidden state's index: after that many blocks
 put("srOwnMax", f"{_t2[0][1]['own_E1']:.1f}"); put("srOwnSecond", f"{_t2[1][1]['own_E1']:.1f}")
-put("srOwnLo", f"{min(v['ci'][0] for _, v in _t2):.0f}"); put("srOwnBlocks", f"{_L[0]} and {_L[1]}")
-put("srOwnLayers", f"{_L[0] - 1} and {_L[1] - 1}")                    # the same states as layers (Section 2.2: layer l is the output of block l, from 0)
+put("srOwnLo", str(math.floor(min(v['ci'][0] for _, v in _t2))))  # a bound both intervals lie above: rounded down
+put("srOwnBlocks", f"{_L[0]} and {_L[1]}")
+put("srOwnLayers", f"{_L[0] - 1} and {_L[1] - 1}")                    # the same states as layers (arXiv v1, Section 2.2: layer l is the output of block l, from 0)
 assert int(_t2[1][0]) < int(_t2[0][0]), "the text names the smaller value at the earlier layer"
-# the authors' best-epoch reload returns the last epoch (Appendix E.3): the two rules' directions
+# the authors' best-epoch reload returns the last epoch (arXiv v1, Appendix E.3): the two rules' directions
 # and values, at the selected layer and elsewhere
 _cs, _ds, _do = [], [], []
 for _m, _v in SR.items():
@@ -1308,7 +1342,7 @@ for _m, _v in SR.items():
                 _do.append(abs(_x["das_E2"] - _x["last_das_E2"]))
 put("srBLCosLo", f"{min(_cs):.3f}"); put("srBLDiffSel", f"{max(_ds):.1f}"); put("srBLDiffMax", f"{max(_do):.0f}")
 
-# the readout's run time per model (App. B.5): the runs' recorded seconds summed per model
+# the readout's run time per model (arXiv v1, App. B.5): the runs' recorded seconds summed per model
 # (experiments/logs/readout_<model>_m_<group>_*/done.json, runs of experiments/scripts/readout.py only), with up to eight runs sharing the GPU
 # and Qwen2.5-32B alone on a second one
 _hrs = {}
@@ -1322,7 +1356,7 @@ put("ruSmall", _hr(["gpt2", "pythia-160m", "pythia-410m", "SmolLM2-360M", "Qwen2
 put("ruThree", f"{_hrs['Llama-3.2-3B']:.0f}"); put("ruLarge", _hr(["Llama-3.1-8B", "Qwen2.5-7B", "pythia-6.9b"]))
 put("ruGemma", f"{_hrs['gemma-2-9b']:.0f}"); put("ruThirtyTwo", f"{_hrs['Qwen2.5-32B']:.0f}")
 # the first-order ranking by source on the full grid (small_all_excess_rank.post.json's per_source: map-level intervals, not the
-# construction-level ones; descriptive; Section 6.2): first order beats the per-map best of
+# construction-level ones; descriptive; Section 6.3): first order beats the per-map best of
 # seven on CausalGym, IOI and number-only agreement, is even on Kumon's constructions and falls below it on RAVEL, SST and the
 # sentiment templates; on RAVEL the layer alone ranks the excess better than first order
 _psrc = json.load(open(figdata.ROOT / "experiments/results/inside_sets/small_all_excess_rank.post.json"))["per_source"]

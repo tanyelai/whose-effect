@@ -1,8 +1,8 @@
-"""The readout per data source (tab:readout, in App. C.1): Section 5's main population over all fourteen models
-(experiments/results/score_readout.json), so the last row is Section 5's counts (size within a family has its own table, tab:scale).
+"""The readout per data source (tab:readout, in arXiv v1, App. C.1): Section 5's main population there over all fourteen models
+(experiments/results/score_readout.json), so the last row is arXiv v1, Section 5's counts (size within a family has its own table, tab:scale).
 Per source: tasks (model x task), tasks with room (the out-of-sample top's interval above T), cross-entropy DAS above T among
 them (its three starts' mean at one pass, interval above T), its median over T over the tasks, and the per-pair squared
-error's median distance from T. Writes paper/sections/tab_readout.tex.
+error's median distance from T. Writes build/tables-v1/tab_readout.tex.
 Usage: python -I paper/scripts/table_readout.py
 """
 import json
@@ -62,6 +62,6 @@ assert sum(map(int, _parts)) == len({(r["group"], r["task"]) for r in rows}), "e
 lines.append(r"    \midrule")
 lines.append("    all & " + " & ".join(cells(rows)) + r" \\")
 lines += [r"    \bottomrule", r"  \end{tabular}", r"\end{table}"]
-out = figdata.ROOT / "paper/sections/tab_readout.tex"
+out = figdata.ROOT / "build/tables-v1/tab_readout.tex"; out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text("% Written by paper/scripts/table_readout.py from experiments/results/score_readout.json; do not edit.\n" + "\n".join(lines) + "\n")
 print("\n".join(lines[-14:]))

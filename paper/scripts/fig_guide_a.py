@@ -6,7 +6,7 @@ the two sentiment words changed and answers "terrible". Each gauge measures the 
 puts it into the base run, which then runs on; how far the base run's answer moves, over T, is the patch's effect. Layer l is
 the output of block l, as in the paper (the map's cell layer l + 1). Three steps, in one vocabulary (two runs, a patch arrow,
 a gauge; every box a strip of the state's numbers, the state of one word at one layer). The network is drawn at the four
-words a cell patches (each region's last word: sweet, I, cherished, is, as in Figure 6); the words between them are not
+words a cell patches (each region's last word: sweet, I, cherished, is, as in arXiv v1, Figure 6); the words between them are not
 drawn ("...", no box), and dotted columns elide the layers between the rows:
   1. whole-state patching of one cell, the adjective at layer 2: G = 0.50 T, a partial cut;
   2. two complete cuts, all of layer 2 and the readout alone (the last state at the last word, from which the answer is
@@ -17,11 +17,14 @@ drawn ("...", no box), and dotted columns elide the layers between the rows:
      number, d's score (a weighted mix of all 896), and spreads it back by the same weights: d's part of the change. It lands
      on the base run's readout plus d's part (2.98 T, measured). The rest, what one number cannot carry, takes it on to the
      source run's readout, exactly T, so the second leg is exactly -1.98 T on the means: it takes the excess back. Why the rest pulls back
-     is Figure 3's (fig_guide_c.py).
+     is arXiv v1, Figure 3's (fig_guide_c.py).
 Every number is a mean over the task's 100 test pairs, from the map (experiments/results/inside/inside_Qwen2.5-0.5B_sentiment_movie.json:
 whole-state patching, and the mean of DAS's three starts). The visual guide's introduction says why this example: its readout
 lies in the middle of the six small models'.
-Usage: python -I paper/scripts/fig_guide_a.py [--out=<dir>]
+Usage: python -I paper/scripts/fig_guide_a.py [--out=<dir>] [--current]
+--current: the current version's figure, in svgfig's one system for all figures (no titles; bold lowercase panel letters; short
+labels in the paper's vocabulary; the canvas fitted to the drawing), into paper/figures unless --out says otherwise (without --current, the arXiv v1 figure, into build/figures-v1);
+without it, arXiv v1's figure, unchanged.
 """
 import json
 import sys
@@ -31,9 +34,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import figdata  # noqa: E402
-from svgfig import C, FS, L, NIPSW, P, R, T, arrows, circ, render, tw  # noqa: E402
+from svgfig import BG, CURRENT, C, FS, L, TEXTW, P, R, T, arrows, circ, pend, pstart, render, tw  # noqa: E402
 
-OUT = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--out=")), str(figdata.ROOT / "paper/figures"))
+OUT = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--out=")), str(figdata.ROOT / ("paper/figures" if CURRENT else "build/figures-v1")))
 MODEL, GROUP, TASK = "Qwen2.5-0.5B", "sentiment_templates", "sentiment_movie"
 MAP = json.load(open(figdata.ROOT / f"experiments/results/inside/inside_{MODEL}_{TASK}.json"))
 cell = {(c["layer"], c["region"]): c for c in MAP["cells"]}
@@ -58,12 +61,15 @@ ab, asrc = row["base_label"].strip(), row["src_label"].strip()
 DIFF = [i for i, (a, b_) in enumerate(zip(wb, ws)) if a != b_]
 assert DIFF == [1, 3] and (ab, asrc) == ("great", "terrible"), (DIFF, ab, asrc)
 
-W = NIPSW
+W = TEXTW
 FN = FS["axis"]                                                             # the guides' running text
 b = arrows(("ak", C["ink"]), ("acp", C["net"]), ("ad", C["das"]), ("ag", C["gray"]), size=4.2)
-b += T(0, 10, "The test: patch one state from a second run, and watch the answer move", FS["letter"], weight=600)
-b += T(0, 19.6, f"{MODEL} on a movie review; every number is a mean over the task's 100 test pairs", FS["sub"], C["muted"])
+if not CURRENT:                                                                # the current version: the caption states it
+    b += T(0, 10, "The test: patch one state from a second run, and watch the answer move", FS["letter"], weight=600)
+    b += T(0, 19.6, f"{MODEL} on a movie review; every number is a mean over the task's 100 test pairs", FS["sub"], C["muted"])
 def stepmark(x, y, n, title):
+    if CURRENT:                                                                 # a letter where the title was; the caption has the title
+        return (pend() if n > 1 else "") + pstart("abc"[n - 1])          # the step's drawing, on its card
     return circ(x + 6, y - 2.4, 5.0, C["ink"]) + T(x + 6, y, str(n), FN, C["paper"], anchor="middle", weight=700) + \
         T(x + 14.5, y, title, FS["title"], weight=600)
 
@@ -146,7 +152,7 @@ def network(x0, y0, cw, rp, bw=14.0, bh=6.0, run="base", solid=(), tint=(), word
 def halo(x_end, y, text, weight=400):
     """A white ground behind a label that sits on a network's faint curves, so that the curves do not run through it."""
     w_ = tw(text, FN, weight)
-    return R(x_end - w_ - 1.6, y - 5.4, w_ + 3.2, 7.4, C["paper"], r=1.2)
+    return R(x_end - w_ - 1.6, y - 5.4, w_ + 3.2, 7.4, BG, r=1.2)
 def cone(i0, r0):
     """Every box a patch at (i0, r0) can change: the same and later words, at higher layers, and the readout."""
     return {(i, r) for i in range(i0, 4) for r in range(r0 + 1, NR)} | ({(3, NR)} if i0 <= 3 else set())
@@ -155,8 +161,11 @@ LAYER = 1
 # ---- 1: the two runs and one patch, drawn large: one step over both halves
 Y1 = 34.0
 b += stepmark(0, Y1, 1, "Two runs and one patch")
-b += T(14.5, Y1 + 8.6, f"the answer: log odds of \u201c{asrc}\u201d over \u201c{ab}\u201d; T: how far switching the input moves it", FS["sub"], C["muted"])
-b += T(14.5, Y1 + 16.0, "G: how far a whole-state patch moves it", FS["sub"], C["muted"])
+if CURRENT:                                                                     # no subtitle: the step's drawing moves up into its room
+    Y1 -= 16.0
+else:
+    b += T(14.5, Y1 + 8.6, f"the answer: log odds of \u201c{asrc}\u201d over \u201c{ab}\u201d; T: how far switching the input moves it", FS["sub"], C["muted"])
+    b += T(14.5, Y1 + 16.0, "G: how far a whole-state patch moves it", FS["sub"], C["muted"])
 NX1, NX2, NY, CW1, RP1 = 34.0, 236.0, Y1 + 69, 34.0, 18.0
 NXS = NX1 - 5.0                                                              # the source run's network, a little left
 s_, sx, sy = network(NXS, NY, CW1, RP1, bw=18, bh=7.5, run="source", words=[ws[1].strip(), ws[2].split()[-1], ws[3].strip(), ws[4].split()[-1]], rowlab=True)
@@ -182,12 +191,16 @@ assert yc + 2.0 < sy[LAYER] - 7.5 / 2 and yc - 2.0 > sy[LAYER + 1] + 7.5 / 2, "t
 route = (f"M{x0c:.2f},{y0c:.2f} H{x0c + 4:.2f} Q{x0c + 4 + rr:.2f},{y0c:.2f} {x0c + 4 + rr:.2f},{y0c - rr:.2f} "
          f"V{yc + rr:.2f} Q{x0c + 4 + rr:.2f},{yc:.2f} {x0c + 4 + 2 * rr:.2f},{yc:.2f} H{x1c - re_:.2f} "
          f"Q{x1c:.2f},{yc:.2f} {x1c:.2f},{yc + re_:.2f} V{y1c + 0.4:.2f}")
-b += P(route, C["paper"], 4.0) + P(route, C["net"], 1.3)
+b += P(route, BG, 4.0) + P(route, C["net"], 1.3)
 b += f'<path d="M{x1c - HW / 2:.2f},{y1c:.2f} L{x1c + HW / 2:.2f},{y1c:.2f} L{x1c:.2f},{ytip:.2f} Z" fill="{C["net"]}"/>'
 mid = (sx[3] + 9 + bx[0] - 9) / 2
-b += T(mid, yc - 5, "whole-state patch", FN, C["net"], anchor="middle", weight=700)
+if CURRENT:                                                                     # the paper's name, in two lines under the patch's line,
+    for k, t_ in enumerate(("whole-state", "patching")):                     # where the networks leave it room
+        b += T(mid, yc + 9.5 + 7.4 * k, t_, FN, C["net"], anchor="middle", weight=700)
+else:
+    b += T(mid, yc - 5, "whole-state patch", FN, C["net"], anchor="middle", weight=700)
 PL = [f"all {WIDTH} numbers,", "same layer,", "same place"]
-for k, t_ in enumerate(PL):
+for k, t_ in enumerate(PL if not CURRENT else []):                              # current version: what the patch takes, in the caption
     b += T(mid, yc + 9.5 + 7.4 * k, t_, FN, C["net"], anchor="middle")
 assert all(sx[3] + 9 + 6 < mid - tw(t_, FN) / 2 and mid + tw(t_, FN) / 2 < bx[0] - 9 - 6 for t_ in PL), "the patch's words touch a network"
 assert yc + 9.5 + 7.4 * 2 < sy[0] + 7.5 / 2 + 11 - 6, "the patch's words reach the words under the networks"
@@ -197,11 +210,14 @@ b += T(bx[3] - 9 - 4, by[NR] + 2.2, "dashed: cells the patch can reach", FN, C["
 # ---- 2: a complete cut, of both kinds: all of layer 2, and the readout alone. Each moves the answer exactly T, because above
 #      the cut the base run computes what the source run computes (pale, as in step 1). The halves sit under step 1's halves,
 #      their gauges under its gauges, so that T lines up down the page; one cell of the layer alone gives a part.
-Y2 = by[0] + 44
+Y2 = by[0] + (38 if CURRENT else 44)
 CW2, RP2 = 28.0, 12.5
 fmt0 = lambda v: f"{v:.2f}" if abs(v) > 0.005 else "0"  # noqa: E731     a box's value as the drawing prints it
 b += stepmark(0, Y2, 2, "A complete cut: G = T exactly")
-b += T(14.5, Y2 + 8.6, "every path to the answer passes through the patched cells", FS["sub"], C["muted"])
+if CURRENT:                                                                     # no subtitle: the drawing moves up into its room
+    Y2 -= 8.0
+else:
+    b += T(14.5, Y2 + 8.6, "every path to the answer passes through the patched cells", FS["sub"], C["muted"])
 GY2 = Y2 + 34
 for gx in (NX1, NX2):
     b += gauge(gx + 6, gx + 4 * CW1 + 14, GY2, [(1.0, C["net"], "G = T")])[0]
@@ -223,26 +239,30 @@ b += T(xa[0] - 11, ya[0] + 19.5, "one cell alone:", FN, C["muted"], anchor="end"
 nxb = NX2 + 10 + 2 * CW1 - 2 * CW2
 nb_, xb2, yb2 = network(nxb, Y2 + 58, CW2, RP2, solid={(3, NR)})
 b += nb_
-b += halo(xb2[3] - 7 - 4, yb2[NR] + 2.2, f"the readout alone, all {WIDTH} numbers", 600)
-b += T(xb2[3] - 7 - 4, yb2[NR] + 2.2, f"the readout alone, all {WIDTH} numbers", FN, C["net"], anchor="end", weight=600)
+RA = "the readout alone" if CURRENT else f"the readout alone, all {WIDTH} numbers"   # current version: the count, in the caption
+b += halo(xb2[3] - 7 - 4, yb2[NR] + 2.2, RA, 600)
+b += T(xb2[3] - 7 - 4, yb2[NR] + 2.2, RA, FN, C["net"], anchor="end", weight=600)
 
 # ---- 3: inside the readout, its states on the answer axis at their answers (the zoom of step 2's readout and gauge). The
 #      whole-state patch is the trip from the base run's readout to the source run's (T): a ribbon of all the numbers. DAS's
 #      patch goes only d's part of the way, through one score of all of them (the bottleneck), and lands on the base run's
 #      readout plus d's part (2.98 T, measured). The rest of the trip then lands on the source run's readout, exactly T, so
-#      the second leg is exactly -1.98 T on the means: it takes the excess back. Why the rest pulls back is Figure 3's.
-Y3 = Y2 + 58 + NR * RP2 + 19.5 + 20
+#      the second leg is exactly -1.98 T on the means: it takes the excess back. Why the rest pulls back is arXiv v1, Figure 3's.
+Y3 = Y2 + 58 + NR * RP2 + 19.5 + (16 if CURRENT else 20)
 G_, E_ = COPIES[1][1], COPIES[2][1]
 b += stepmark(0, Y3, 3, "Inside the readout: through one score, DAS stops partway and goes further")
 SUB3 = f"d: a weighted mix of all {WIDTH} numbers that DAS learns, trained so that its patch makes the answer “{asrc}”"
 assert tw(SUB3, FS["sub"]) < W - 14.5, SUB3
-b += T(14.5, Y3 + 8.6, SUB3, FS["sub"], C["muted"])
-AX0, AX1 = 80.0, 386.0
+if CURRENT:                                                                     # no subtitle: the frame moves up into its room
+    Y3 -= 10.0
+else:
+    b += T(14.5, Y3 + 8.6, SUB3, FS["sub"], C["muted"])
+AX0, AX1 = 80.0, (380.0 if CURRENT else 386.0)                                 # current version: inside the card
 SCL = (AX1 - AX0) / GMAX
 Xb = lambda t: AX0 + SCL * t  # noqa: E731
 ySt, yA = Y3 + 72, Y3 + 104
 NC, CWc, CH = 8, 5.4, 8.0
-FX0, FX1, FY0, FY1 = 54.0, 394.0, Y3 + 16, Y3 + 130
+FX0, FX1, FY0, FY1 = 54.0, (388.0 if CURRENT else 394.0), Y3 + 16, Y3 + 130
 # the zoom: the readout box, level with the middle of the frame, opens onto it as a magnifier does, its top corner to the
 # frame's top corner and its bottom corner to the frame's bottom corner, the cone between them faintly filled
 gx, gy_ = 17.0, (FY0 + FY1) / 2
@@ -265,8 +285,8 @@ for t, txt in ((0, "0"), (1, "T"), (2, "2T"), (3, "3T")):
     b += L(Xb(t), yA - 2.2, Xb(t), yA + 2.2, C["gray"], 0.6)
     b += T(Xb(t), yA + 9, txt, FS["tick"], C["ink"] if t == 1 else C["muted"], anchor="middle", weight=600 if t == 1 else 400)
 STATES = [(0.0, C["paper"], C["gray"], C["gray"], ("base run", ""), C["muted"]),
-          (G_, C["netl"], C["net"], C["net"], ("source run", "whole-state patch"), C["net"]),
-          (E_, C["dasl"], C["das"], C["das"], ("base + d's part", "DAS's patch"), C["das"])]
+          (G_, C["netl"], C["net"], C["net"], ("source run", "whole-state patching" if CURRENT else "whole-state patch"), C["net"]),
+          (E_, C["dasl"], C["das"], C["das"], ("base + d's part", "DAS, cross-entropy" if CURRENT else "DAS's patch"), C["das"])]
 for t, fill, stroke, dot, labs, col in STATES:
     xc = Xb(t)
     b += strip8(xc, ySt, fill, stroke)
@@ -290,21 +310,23 @@ for dx in SPREAD:
     b += P(f"M{n2 + 3:.2f},{yb_:.2f} C{n2 + 16:.2f},{yb_:.2f} {xb_:.2f},{yb_ + 8:.2f} {xb_:.2f},{ytop:.2f}", C["das"], 1.1 if dx == 0 else 0.6,
            marker="ad" if dx == 0 else None, op=None if dx == 0 else 0.85)
 b += circ(n1, yb_, 2.6, C["das"]) + circ(n2, yb_, 2.6, C["das"]) + L(n1, yb_, n2, yb_, C["das"], 2.2)
-LAB_D = f"DAS's patch: the change squeezed into one number, d's score, and spread back: d's part, +{E_:.2f} T"
+LAB_D = (f"d's part, through d's score: +{E_:.2f} T" if CURRENT else
+         f"DAS's patch: the change squeezed into one number, d's score, and spread back: d's part, +{E_:.2f} T")
 b += T((n1 + n2) / 2, yb_ - 4.5, LAB_D, FS["note"], C["das"], anchor="middle", weight=600)
 assert FX0 + 4 < (n1 + n2) / 2 - tw(LAB_D, FS["note"], 600) / 2 and (n1 + n2) / 2 + tw(LAB_D, FS["note"], 600) / 2 < FX1 - 4, LAB_D
 # the rest of the trip, just over the axis (clear of the tick labels): on to the source run's readout, exactly T
 yg = yA - 8
 b += L(Xb(E_), yg, Xb(G_) + 4.5, yg, C["gray"], 1.2, marker="ag")
-LAB_R = f"then the rest, what one number cannot carry, takes the excess back: −{E_ - G_:.2f} T, to T"
+LAB_R = f"the rest: −{E_ - G_:.2f} T" if CURRENT else f"then the rest, what one number cannot carry, takes the excess back: −{E_ - G_:.2f} T, to T"
 b += T((Xb(E_) + Xb(G_)) / 2, yA + 19, LAB_R, FS["note"], C["tgray"], anchor="middle")
 assert FX0 + 4 < (Xb(E_) + Xb(G_)) / 2 - tw(LAB_R, FS["note"]) / 2 and (Xb(E_) + Xb(G_)) / 2 + tw(LAB_R, FS["note"]) / 2 < FX1 - 4, LAB_R
 fy = FY1 + 16
 QUESTION = "Is the excess an effect of the network, or of the objective that learned the direction?"   # any objective, not DAS's alone
 assert tw(QUESTION, FS["title"], 600) < W
-b += T(0, fy, QUESTION, FS["title"], C["das"], weight=600)
+b += T(0, fy, QUESTION, FS["title"], C["das"], weight=600) if not CURRENT else ""   # current version: a sentence; the caption asks it
 H = fy + 5
 
-render("fig_guide_a", W, H, b, OUT)
+b += pend()
+render("fig_guide_a", W, H, b, OUT, cards_=dict(rows=[["a"], ["b"], ["c"]], hlink=[("a", "b")]) if CURRENT else None)
 print(f"fig_guide_a: T {TM:.2f} log odds; step 1 G {COPIES[0][1]:.2f} (verb {VERB3:.2f}), step 2 G {COPIES[1][1]:.2f}, "
       f"step 3 DAS {COPIES[2][1]:.2f}")

@@ -1,7 +1,7 @@
 """Tests experiments/score/score_readout_sentence.py's sentence clusters on synthetic rows. Synthetic data only (no model, no outputs of
 the runs); exits on the first failed assert.
 The scorer reads the readout's counts with a sentence-level cluster bootstrap, where every two test rows that share a base or a
-source input are one cluster (App. C.1, "Intervals when sentences repeat").
+source input are one cluster (arXiv v1, App. C.1, "Intervals when sentences repeat").
 1. Every sentence in one row and its mirror only: the sentence clusters are the mirror clusters (same partition), so the
    resamples and every interval equal the mirror bootstrap's.
 2. One sentence in every row: one cluster, the task is not defined.

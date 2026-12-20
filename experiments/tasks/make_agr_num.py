@@ -1,4 +1,4 @@
-"""Number-only pairs for CausalGym's six number-agreement tasks, with lemma-only pairs as a control (the paper's Appendix B.1).
+"""Number-only pairs for CausalGym's six number-agreement tasks, with lemma-only pairs as a control (arXiv v1, Appendix B.1).
 
 Source: CausalGym (Arora et al., 2024; MIT licence), the Hugging Face dataset aryaman/causalgym, read from the local
 Hugging Face cache (HF_HUB_OFFLINE is 1 unless set otherwise). CausalGym's agreement pairs change the subject noun's

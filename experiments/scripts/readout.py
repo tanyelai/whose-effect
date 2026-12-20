@@ -1,12 +1,12 @@
-"""DAS and the network's own interchange at the readout (Section 5 and App. C.1), for one model and one task group, with every
+"""DAS and the network's own interchange at the readout (Section 5 and arXiv v1, App. C.1), for one model and one task group, with every
 test pair's values kept so that the scorer (experiments/score/score_readout.py) can give intervals.
 
 The cell is the readout: the last block's raw output at the last position, before the final norm, where the network's own
-interchange is T exactly (the complete-cut identity, Proposition 3). Per task, on the training and test rows whose labels
+interchange is T exactly (the complete-cut identity, Proposition 1). Per task, on the training and test rows whose labels
 are single tokens:
 - T, the change in the log odds of the source label over the base label from the base to the source state, read through the
   readout map; two instruments compare the readout map's logits with the model's and T with T from the forward pass;
-- M = sym(mean w Delta^T) with midpoint gradients w_i = grad z(h_b + Delta/2) (the definition of Theorem 5) and
+- M = sym(mean w Delta^T) with midpoint gradients w_i = grad z(h_b + Delta/2) (the definition of Theorem 2) and
   with base-point gradients, on training and test rows; lambda_1, lambda_D, tr M and the top three eigenvalues of the test M;
 - untrained directions from the training rows: u-hat (the mean difference, each row signed by its class, or by its base label
   with --sign=label), b-hat (the mean readout gradient signed the same way, turned toward u-hat), their bisector and v1 (the
@@ -37,7 +37,7 @@ are single tokens:
 - the two label logits before any soft cap at the base, source and midpoint states (raw_logits_b, _s, _m), and the compressed
   factors W Q and Delta Q (Q an orthonormal basis of the rows of [W; Delta]), from which M can be resampled without a GPU.
 A task is skipped when fewer than 20 training or test rows have single-token labels.
---uncapped=1 (the diagnostic of Appendix C.4, Gemma-2's soft cap) removes the final-logit soft cap from the model
+--uncapped=1 (the diagnostic of Appendix A.14, Gemma-2's soft cap) removes the final-logit soft cap from the model
 (config.final_logit_softcapping = None) before anything runs: the readout map and the model's own logits are then both
 uncapped, and the instruments compare like with like.
 --seedfrom=causalgym takes a task's index from CausalGym's sorted task list; a re-paired agreement task (number-only __num or
@@ -140,7 +140,7 @@ _NORM = families._attr(model, families._PATHS[families.name(model)][1]); _UNEMB 
 
 def label_logits(H, yb, ys):
     """The two label logits before any soft cap: the final norm and the unembedding's rows of y_s and y_b, the raw values that
-    the analysis of Gemma-2's soft cap (Appendix C.4: experiments/score/score_readout.py, cap_mechanism.py, score_adequacy.py) and
+    the analysis of Gemma-2's soft cap (Section 5.3 and Appendix A.14: experiments/score/score_readout.py, cap_mechanism.py, score_adequacy.py) and
     experiments/score/logit_scale_from_saved.py read."""
     with torch.no_grad():
         n = _NORM(H); Wu = _UNEMB.weight; b = _UNEMB.bias

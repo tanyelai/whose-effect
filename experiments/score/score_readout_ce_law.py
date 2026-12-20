@@ -1,4 +1,4 @@
-"""The cross-entropy law's scorer (Appendix C.2, "Cross-entropy ends near its own optimum"; checked on synthetic outputs by
+"""The cross-entropy law's scorer (arXiv v1, Appendix C.2, "Cross-entropy ends near its own optimum"; checked on synthetic outputs by
 experiments/tests/ce_law_scorer_test.py). Every prediction is on v_f, the top eigenvector of M_f built from training pairs before any
 training; the exact f-top is a method check only.
 

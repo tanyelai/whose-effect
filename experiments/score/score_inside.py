@@ -1,8 +1,8 @@
-"""The scorer of the maps inside the network (Section 6; App. D.1): per cell and per model, tests trace-families on the maps of
+"""The scorer of the maps inside the network (Section 6; arXiv v1, App. D.1): per cell and per model, tests trace-families on the maps of
 experiments/scripts/inside.py. trace, the midpoint and base-point traces against the network's own interchange G; ceiling, each cross-entropy
 start against the first-order top lambda_1 (Bonferroni over the three starts); excess_rank, the first-order excess (lambda_1 - tr M)/T
 against DAS's measured excess over G; above_own, cross-entropy DAS against G, G*_train and G*_test (and in the best context); attention_share, the
-shares of an effect that freezing attention removes; door_readings, the door (Proposition 8): (a) how well first order describes the
+shares of an effect that freezing attention removes; door_readings, the door (Proposition 7): (a) how well first order describes the
 change of the attention score at the site, (b) whether the predicted opening ranks the share freezing removes, (c) whether the
 site's attention weight rises most in block L; squared_error, the squared error aimed at G: (a) where it lands against G, (b) its route
 against cross-entropy's; families, per task family. experiments/tests/inside_scorer_test.py tests it on synthetic maps.
@@ -175,7 +175,7 @@ def cell_stats(J, Z, row, C):
         flat = np.unravel_index(np.argmax(rises), rises.shape)
         s["door_attention_rise"] = dict(max_rise=float(rises.max()), argmax_in_block_L=bool(flat[1] == 0),
                         block_L_share=float(rises[:, 0].max() / rises.max()) if rises.max() > 0 else None)
-    # squared_error: the objectives aimed at G. (a) Where each lands against G (Corollary 6(ii): sqm on G when lambda_D <= G <= lambda_1,
+    # squared_error: the objectives aimed at G. (a) Where each lands against G (Corollary 4(ii): sqm on G when lambda_D <= G <= lambda_1,
     # at the optimum), with the per-pair sq_G and the training-free u-hat and b-hat beside it; (b) the route, sqm s=0 against
     # ce s=0 (same start).
     w_ = C.sum(1); mG = C @ G / w_; land = {}

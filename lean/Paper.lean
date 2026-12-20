@@ -20,3 +20,5 @@ import Paper.Perpendicular
 import Paper.MirrorCancel
 import Paper.CapUndershoot
 import Paper.ExampleTwo
+import Paper.CrossEntropySplit
+import Paper.Bracket

@@ -4,7 +4,7 @@ set_option linter.style.header false
 set_option linter.style.longLine false
 
 /-!
-# Proposition 9 for a general path: the remainder beyond degree four
+# Proposition 11 for a general path: the remainder beyond degree four
 
 `Paper/Trapezoid.lean` proves the relation between the two traces exactly for every path `g` of degree at most four. The
 theorems below prove it for every path `g : ℝ → ℝ` that is five times continuously differentiable, with an explicit
@@ -23,7 +23,7 @@ order, `g'''(1/2)/12` and `-g'''(1/2)/24`:
 * `|trapezoid - T - g'''(1/2)/12| ≤ 5 L₄/192` (`trapezoid_leading_order`);
 * `|midpoint - T + g'''(1/2)/24| ≤ L₄/192` (`midpoint_leading_order`).
 
-Remark 10 compares attribution patching's base-point trace with the midpoint trace directly. On a mirrored pair at a
+Proposition 13 compares attribution patching's base-point trace with the midpoint trace directly. On a mirrored pair at a
 complete cut, `|trapezoid - midpoint| ≤ L/8` when `|g'''| ≤ L` (`atp_mirrored_third_order`, third order); for a single pair,
 `|g'(0) - g'(1/2)| ≤ L₂/2` when `|g''| ≤ L₂` (`atp_single_second_order`, second order).
 
@@ -99,7 +99,7 @@ theorem simpson_remainder (g : ℝ → ℝ) (hg : ContDiff ℝ 5 g) (L : ℝ)
   rw [abs_le] at e1 e0 d1 d0 ⊢
   constructor <;> linarith [e1.1, e1.2, e0.1, e0.2, d1.1, d1.2, d0.1, d0.2]
 
-/-- **Proposition 9 for a general path.** If `g` is five times continuously differentiable and `|g⁽⁵⁾| ≤ L` on
+/-- **Proposition 11.** If `g` is five times continuously differentiable and `|g⁽⁵⁾| ≤ L` on
 `[0, 1]`, the midpoint trace's error `g'(1/2) - T` is `-1/2` of the base-point (trapezoid) trace's error
 `(g'(0) + g'(1))/2 - T` up to at most `L/480`. The left side is `3/2` times Simpson's error. -/
 theorem midpoint_neg_half_remainder (g : ℝ → ℝ) (hg : ContDiff ℝ 5 g) (L : ℝ)
@@ -145,7 +145,7 @@ theorem midpoint_leading_order (g : ℝ → ℝ) (hg : ContDiff ℝ 4 g) (L₄ :
   rw [abs_le] at e1 e0 ⊢
   constructor <;> linarith [e1.1, e1.2, e0.1, e0.2]
 
-/-- **Remark 10, a mirrored set at a complete cut.** A pair and its mirror contribute `(g'(0) + g'(1))/2` to the trace
+/-- **Proposition 13, a mirrored set at a complete cut.** A pair and its mirror contribute `(g'(0) + g'(1))/2` to the trace
 built with base-point gradients, which attribution patching reports, and `g'(1/2)` to the midpoint trace
 (`Paper.mirror_terms`). If `g` is three times continuously differentiable and `|g'''| ≤ L` on `[0, 1]`, the two differ by
 at most `L/8`; `g'''` carries three factors of `Δ`, so they agree to third order. `L/8` is sharp: a cubic gives
@@ -162,7 +162,7 @@ theorem atp_mirrored_third_order (g : ℝ → ℝ) (hg : ContDiff ℝ 3 g) (L : 
   rw [abs_le] at d1 d0 ⊢
   constructor <;> linarith [d1.1, d1.2, d0.1, d0.2]
 
-/-- **Remark 10, elsewhere.** Without its mirror (or inside the network, where the mirror's path is another function), a
+/-- **Proposition 13, elsewhere.** Without its mirror (or inside the network, where the mirror's path is another function), a
 pair contributes `g'(0)` to the base-point trace and `g'(1/2)` to the midpoint trace. If `g` is twice continuously
 differentiable and `|g''| ≤ L₂` on `[0, 1]`, the two differ by at most `L₂/2`; `g''` carries two factors of `Δ`, so they
 agree to second order. `L₂/2` is sharp (`g t = t²`). -/

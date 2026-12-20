@@ -13,7 +13,10 @@ padlock), the free result dashed; (6) the contrast: the last word at layer 20, w
 the excess there is not attention's but the geometry of a part (fig:guidec). The share over every live cell (freezing
 removes inExcessAttnAll of DAS's summed excess over G and 1 - inOwnKeep of whole-state patching's) is in the caption and
 the text, asserted against numbers_main's macros. No key: each mark is named where it is drawn.
-Usage: python -I paper/scripts/fig_guide_d.py [--out=<dir>]
+Usage: python -I paper/scripts/fig_guide_d.py [--out=<dir>] [--current]
+--current: the current version's figure, in svgfig's one system for all figures (no titles; bold lowercase panel letters; short
+labels in the paper's vocabulary; the canvas fitted to the drawing), into paper/figures unless --out says otherwise (without --current, the arXiv v1 figure, into build/figures-v1);
+without it, arXiv v1's figure, unchanged.
 """
 import json
 import re
@@ -25,9 +28,10 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import figdata  # noqa: E402
 from guidedata import map_cells  # noqa: E402
-from svgfig import C, FS, L, NIPSW, P, R, T, arrows, circ, render, tw  # noqa: E402
+from svgfig import CURRENT, NODE, C, FS, L, TEXTW, P, R, T, arrows, circ, patch, patch_markers, pend, pstart, render, state, tw  # noqa: E402
+from svgfig import stub as stub_state  # noqa: E402
 
-OUT = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--out=")), str(figdata.ROOT / "paper/figures"))
+OUT = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--out=")), str(figdata.ROOT / ("paper/figures" if CURRENT else "build/figures-v1")))
 MODEL, TASK, CELL, LASTW = "Qwen2.5-0.5B", "sentiment_movie", (11, 3), (21, 4)
 Z = np.load(figdata.ROOT / f"experiments/results/inside/inside_{MODEL}_{TASK}.npz")
 rows = json.load(open(figdata.ROOT / f"experiments/data/{MODEL}/sentiment_templates/{TASK}/test.json"))
@@ -80,11 +84,13 @@ assert f"{RM_X:.2f}" == NUM["inExcessAttnAll"] and f"{KEEP_G:.2f}" == NUM["inOwn
 N_ALL = len(G_)
 assert f"{N_ALL:,}".replace(",", "{,}") == NUM["inLive"], N_ALL
 
-W = NIPSW
+W = TEXTW
 FN = FS["axis"]
 mm = lambda v: f"{v:.2f}"  # noqa: E731
 assert abs(E["own_fr"] - E["own"]) < 0.02 and abs(LW["own_fr"] - LW["own"]) < 0.02, "holding attention keeps whole-state patching's effect"
 def stepmark(x, y, n, title):
+    if CURRENT:                                                                 # a letter where the title was; the caption has the title
+        return (pend() if n > 1 else "") + pstart("abcdef"[n - 1])          # the step's drawing, on its card
     return circ(x + 6, y - 2.4, 5.0, C["ink"]) + T(x + 6, y, str(n), FN, C["paper"], anchor="middle", weight=700) + \
         T(x + 14.5, y, title, FS["title"], weight=600)
 def dividers(cx, cy, bw, bh, col, seg=5):
@@ -136,9 +142,16 @@ def strip(x0, y, base, src=None, verb="plain", last="plain", beam=None, ghost=No
     span = 64.0                                                              # verb to last word
     xv = x0 + 21.5                                                           # its ellipsis at x0 + 6: the step mark's centre, the 0
     xl = xv + span
-    o = T(xv - BW / 2 - 6.0, y + 2.2, "\u2026", FS["tick"], C["muted"], anchor="middle")
+    o = T(xv - BW / 2 - 6.0, y + 2.2, "\u2026", FS["tick"], C["muted"], anchor="middle") if not CURRENT else ""
     o += T((xv + xl) / 2, y + 2.2, "\u2026", FS["tick"], C["muted"], anchor="middle")
-    for x_, kind, w_ in ((xv, verb, base), (xl, last, "is")):
+    if CURRENT:                                                                 # Figure 2's language: the two states as dots; a patched
+        for x_, kind, w_ in ((xv, verb, base), (xl, last, "is")):            # one filled in its method's colour (ink: both ways)
+            k_, m_ = {"plain": ("base", "net"), "whole": ("patched", "net"), "dir": ("patched", "das"), "both": ("patched", "ink")}[kind]
+            o += state(x_, y, k_, m_) + T(x_, y + BH / 2 + 7.4, w_, FS["tick"], C["ink"], anchor="middle", weight=600)
+        if verb in ("whole", "dir"):                                         # the patch, from the source run's state (a stub)
+            m_ = "net" if verb == "whole" else "das"
+            o += stub_state(xv - 13.0, y, m_) + patch(xv - 13.0 + NODE["stub"] + 0.6, y, xv, y, m_)
+    for x_, kind, w_ in (() if CURRENT else ((xv, verb, base), (xl, last, "is"))):
         fill, stroke, dv = {"plain": (C["paper"], C["grayl"], C["grayl"]), "whole": (C["net"], C["net"], C["paper"]),
                             "dir": (C["dasl"], C["das"], C["das"]), "both": (C["paper"], C["ink"], C["gray"])}[kind]
         o += R(x_ - BW / 2, y - BH / 2, BW, BH, fill, r=1.3, stroke=stroke, sw={"plain": 0.5, "both": 0.9}.get(kind, 0.8))
@@ -148,16 +161,17 @@ def strip(x0, y, base, src=None, verb="plain", last="plain", beam=None, ghost=No
         o += T(xv, y + BH / 2 + 14.6, src, FS["tick"], C["net"], anchor="middle", weight=600)
     if last_note:
         o += T(xl, y + BH / 2 + 14.6, last_note, FS["tick"], C["muted"], anchor="middle")
-    top = y - BH / 2 - 1.0
-    o += L(xl + 7.5, top, xl + 7.5, top - 22.0, C["ink"], 0.7, marker="ak")              # on to the answer, under no tick
+    top = y - (NODE["r"] if CURRENT else BH / 2) - 1.0
+    xa_, xbe = (xl + 3.5, xl - 3.5) if CURRENT else (xl + 7.5, xl - 3.0)         # the answer's arrow; where attention lands
+    o += L(xa_, y - 1.0 if CURRENT else top, xa_, top - 22.0, C["ink"], 0.7, marker="ak")    # on to the answer, under no tick
     if up_lab:
-        o += T(xl + 11.0, top - 18.6, "to the", FS["tick"], C["muted"]) + T(xl + 11.0, top - 12.2, "answer", FS["tick"], C["muted"])
+        o += T(xa_ + 3.5, top - 18.6, "to the", FS["tick"], C["muted"]) + T(xa_ + 3.5, top - 12.2, "answer", FS["tick"], C["muted"])
     if ghost is not None:
-        o += beam_path(xv, xl - 3.0, top, ghost, C["gray"], h=27.0, dash="1.8 1.5")
+        o += beam_path(xv, xbe, top, ghost, C["gray"], h=27.0, dash="1.8 1.5")
     if beam is not None:
-        o += beam_path(xv, xl - 3.0, top, beam[0], beam[1])
+        o += beam_path(xv, xbe, top, beam[0], beam[1])
     apex = top - 21.0 * 0.75
-    mid = (xv + xl - 3.0) / 2
+    mid = (xv + xbe) / 2
     if held:
         o += lock(mid, apex - 0.4)
     if held_lab:
@@ -185,30 +199,35 @@ def lines(x, y, text, width, nmax=4):
 
 MG, MGf, ME, MEf = float(G_.mean()), float(Gf_.mean()), float(E_.mean()), float(Ef_.mean())
 assert f"{MGf / MG:.2f}" == NUM["inOwnKeep"] and f"{1 - MEf / ME:.2f}" == NUM["inCeAttnAll"], "step 6's means and the text's shares"
-b = arrows(("ak", C["ink"]), size=4.0)
+b = arrows(("ak", C["ink"]), size=4.0) + (patch_markers() if CURRENT else "")
 TTL = "Inside the network, much of DAS's excess runs through attention"
-b += T(0, 10, TTL, FS["letter"], weight=600)
+if not CURRENT:                                                                # the current version: the caption states it
+    b += T(0, 10, TTL, FS["letter"], weight=600)
 SUB = (f"{MODEL}, the movie review, the verb at layer 10; the {int(neg.sum())} pairs whose source is negative, DAS's first run")
 assert tw(TTL, FS["letter"], 600) < W - 2 and tw(SUB, FS["sub"]) < W
-b += T(0, 19.6, SUB, FS["sub"], C["muted"])
-P3 = W / 3
+if not CURRENT:
+    b += T(0, 19.6, SUB, FS["sub"], C["muted"])
+P3 = 128.0 if CURRENT else W / 3                                                # current version: three steps and their cards in the width
 TOP = 3.25
 TT = ((0, "0"), (1, "T"), (2, "2T"), (3, "3T"))
 FIRST = 11.0                                                                  # the first line under a title, as in Figures 2 and 3
 AX1 = FIRST + 3.8                                                            # row 1: one lane, its number on the first line
 AX2 = 28.5                                                                   # row 2: the blue free line 7 pt under the title
+if CURRENT:                                                                     # one offset in every card: the axis as far under the letter as
+    AX1 = AX2                                                                # row 2 needs for its two lanes; row 1's lane in row 2's slot
+LANE = lambda col: -17.0 if CURRENT and col == C["net"] else -6.0  # noqa: E731   (current version: blue the upper lane, orange or grey the lower, as in row 2)
 BEAMROOM = 8.6 + 1.1 + 5.0 + 31.4 + BH / 2 + 1.0                            # from the scale to the boxes' middle: tick labels, 6 pt, the
 #                                                                              tallest beam and its label (30.8 pt over the boxes' top)
 STRIP1, STRIP2 = AX1 + BEAMROOM, AX2 + BEAMROOM
 WORDS1, WORDS2 = STRIP1 + BH / 2 + 14.6, STRIP2 + BH / 2 + 14.6
-ROWH = WORDS1 + 30.0                                                         # 30 pt from the lowest word to the next row's title
+ROWH = WORDS1 + (20.0 if CURRENT else 30.0)                                     # 30 pt from the lowest word to the next row's title
 # ---- row 1, nothing held: the base run and the two patches (fig:guidea's), the answer in T, attention as the beam's width
 ROW1 = [
     ("The base run", [(0.0, C["gray"], "answer: 0")], dict(beam=(HW["base"], C["gray"]), lab=("attention", C["gray"], "above"), up_lab=True)),
     ("Patch the whole state", [(E["own"], C["net"], f"{mm(E['own'])} T")],
-     dict(verb="whole", src="hated", beam=(HW["own"], C["net"]), lab=("attention stays", C["net"], "above"))),
+     dict(verb="whole", src="hated", beam=(HW["own"], C["net"]), lab=("attention" if CURRENT else "attention stays", C["net"], "above"))),
     ("Patch d's part", [(E["das"], C["das"], f"{mm(E['das'])} T")],
-     dict(verb="dir", src="hated", beam=(HW["das"], C["das"]), lab=("attention rises", C["das"], "above"))),
+     dict(verb="dir", src="hated", beam=(HW["das"], C["das"]), lab=("attention" if CURRENT else "attention rises", C["das"], "above"))),
 ]
 Y1 = 38.0
 for n, (title, bars, kw) in enumerate(ROW1):
@@ -217,14 +236,15 @@ for n, (title, bars, kw) in enumerate(ROW1):
     ax, X = axis(x0 + 6, x0 + P3 - 10, Y1 + AX1, TT)
     b += ax
     for v, col, lab in bars:
-        b += lane(X, x0 + 6, Y1 + AX1 - 6.0, v, col, lab)
+        b += lane(X, x0 + 6, Y1 + AX1 + LANE(col), v, col, lab)
     b += strip(x0, Y1 + STRIP1, "cherished", pw=P3 - 4, **kw)
 # ---- row 2, attention held (the padlock on the route it holds): blue over orange as in the map, the held value filled with its
 #      number, the free value a dashed tick; the verb, the last word, the mean over every cell
-Y2 = Y1 + ROWH
+Y2 = Y1 + ROWH if not CURRENT else Y1                                           # current version: both rows drawn at one height (each card is placed
+#                                                                              on its own), so that one vertical shift puts them alike
 ROW2 = [
     (5, "The verb, attention held", (E["own_fr"], E["own"]), (E["fr"], E["das"]),
-     dict(verb="both", src="hated", beam=(HW["base"], C["gray"]), held=True, held_lab="held")),
+     dict(verb="both", src="hated", beam=(HW["base"], C["gray"]), held=True, held_lab="frozen" if CURRENT else "held")),
     (6, "The last word, attention held", (LW["own_fr"], LW["own"]), (LW["fr"], LW["das"]),
      dict(last="both", beam=(HW["base"], C["gray"]), held=True, last_note="layer 20")),
 ]
@@ -243,20 +263,24 @@ x0 = 0.0
 b += stepmark(x0, Y2, 4, "Every later block")
 yt4, yb4 = Y2 + FIRST + 2.0, Y2 + STRIP2 + BH / 2                            # block 23 on the first line, block 11 on the boxes' bottom
 rp4 = (yb4 - yt4) / (NB - 1)
-for c_, (key, colr, lab) in enumerate((("own", C["net"], "whole state"), ("das", C["das"], "d's part"))):
+for c_, (key, colr, lab) in enumerate((("own", C["net"], ("whole-state", "patching") if CURRENT else "whole state"),
+                                        ("das", C["das"], ("DAS,", "cross-entropy") if CURRENT else "d's part"))):
     xa, xb = x0 + 30.0 + c_ * 52.0, x0 + 64.0 + c_ * 52.0                   # the verb (left) and the last word (right)
     for j in range(NB):
         yy = yb4 - j * rp4
         w_ = WIDTH0 + WIDTH1 * float(ATT[key][j])
         b += P(f"M{xa:.2f},{yy:.2f} C{xa + 8:.2f},{yy - rp4 * 1.15:.2f} {xb - 8:.2f},{yy - rp4 * 1.15:.2f} {xb:.2f},{yy:.2f}", colr, w_)
-    b += T((xa + xb) / 2, Y2 + WORDS2 - 7.2, lab, FS["tick"], colr, anchor="middle", weight=600)
+    for k_, l_ in enumerate((lab,) if isinstance(lab, str) else lab):     # current version: the paper's names, in two lines
+        b += T((xa + xb) / 2, Y2 + WORDS2 - 7.2 + 7.0 * k_, l_, FS["tick"], colr, anchor="middle", weight=600)
     ws_ = [WIDTH0 + WIDTH1 * float(ATT[key][j]) for j in range(NB)]
     assert all(rp4 - (ws_[j] + ws_[j + 1]) / 2 >= 1.0 for j in range(NB - 1)), "two neighbouring arcs touch"
 b += T(x0 + 24.0, yt4 + 2.1, "block 23", FS["tick"], C["muted"], anchor="end")
 b += T(x0 + 24.0, yb4 - rp4 + 2.1, "12", FS["tick"], C["muted"], anchor="end")
 b += T(x0 + 24.0, yb4 + 2.1, "11", FS["tick"], C["muted"], anchor="end")
 H = Y2 + WORDS2 + 4.0
-render("fig_guide_d", W, H, b, OUT)
+b += pend()
+render("fig_guide_d", W, H, b, OUT, cards_=dict(rows=[list("abc"), list("def")], grid=True, vlink=[tuple("abcef")])
+       if CURRENT else None)
 print(f"fig_guide_d: verb L10 on the negative half: own {E['own']:.3f} held {E['own_fr']:.3f}, DAS {E['das']:.3f} held {E['fr']:.3f}; "
       f"last word L20 own {LW['own']:.2f} held {LW['own_fr']:.2f} DAS {LW['das']:.2f} held {LW['fr']:.2f}; mean over {N_ALL} cells "
       f"G {MG:.3f} held {MGf:.3f}, DAS {ME:.3f} held {MEf:.3f}; mirrors {E['mir']:.3f}; all pairs run 1 {E['all1']:.3f}; other runs {STARTS}")

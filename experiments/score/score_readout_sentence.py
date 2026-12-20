@@ -1,4 +1,4 @@
-"""The readout under a sentence-level cluster bootstrap, a sensitivity analysis beside score_readout.py's intervals (Appendix C.1,
+"""The readout under a sentence-level cluster bootstrap, a sensitivity analysis beside score_readout.py's intervals (arXiv v1, Appendix C.1,
 "Intervals when sentences repeat").
 
 Per task of the main population that score_readout.py defined: the test rows are rebuilt from the run's data folder, their

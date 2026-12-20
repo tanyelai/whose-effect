@@ -1,6 +1,6 @@
 """How often CausalGym's released code reads a base or source state at the other sentence's token index, per task.
 
-The paper's Appendix E.2 (token positions in the released code). CausalGym's Batch.compute_pos returns [source positions, base
+arXiv v1's Appendix E.2 (token positions in the released code). CausalGym's Batch.compute_pos returns [source positions, base
 positions] (its own comment: "dim 0 -> src, base"), and train.py and eval.py, which das.py calls, pass unit_locations
 {"sources->base": ([None, pos[1]], pos)}: the collect intervention (index 0) reads the BASE run at the SOURCE's token index,
 and the interchange (index 1) reads the SOURCE run at the BASE's token index. Where the two sentences tokenise to different

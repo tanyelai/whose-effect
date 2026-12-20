@@ -4,12 +4,12 @@ set_option linter.style.header false
 set_option linter.style.longLine false
 
 /-!
-# Theorem 5, read in any orthonormal basis
+# Theorem 2, read in any orthonormal basis
 
-The network's own interchange is the trace of `M` (Theorem 5(ii)), and the trace is the same in every orthonormal basis.
-So along any complete set of orthogonal directions `b₁, …, b_D` the rank-one effects `⟪bⱼ, M bⱼ⟫` (Theorem 5(i)) sum to the
+The network's own interchange is the trace of `M` (Theorem 2(ii)), and the trace is the same in every orthonormal basis.
+So along any complete set of orthogonal directions `b₁, …, b_D` the rank-one effects `⟪bⱼ, M bⱼ⟫` (Theorem 2(i)) sum to the
 own interchange, and the effect along one of them exceeds it exactly when the others together sum below zero. This is
-the reading of Theorem 5 that Section 3 states after it and the abstract uses; in the eigenbasis it is Corollary 6(i)'s
+the reading of Theorem 2 that Section 3.1 states after it (Eq. (4)) and the abstract uses; in the eigenbasis it is Corollary 4(i)'s
 excess, `λ₁ - tr M = -∑_{j≥2} λⱼ`. Grouping the directions into parts of any rank gives the introduction's statement: the
 effects of patching orthogonal parts sum to the effect of patching the whole state.
 -/
@@ -39,7 +39,7 @@ theorem rank_one_exceeds_iff_rest_negative [FiniteDimensional ℝ E] {κ : Type*
 
 /-- **A part spanned by basis vectors.** Patching the part of each `Δᵢ` along the span of the basis vectors `b j`,
 `j ∈ s` (its orthogonal projection `∑_{j ∈ s} ⟪b j, Δᵢ⟫ b j`), has mean first-order effect `∑_{j ∈ s} ⟪b j, M b j⟫`, the
-rank-`|s|` effect `tr(PᵀMP)` of Theorem 5(iii) for `P` with columns `b j`. -/
+rank-`|s|` effect `tr(PᵀMP)` of Theorem 2(iii) for `P` with columns `b j`. -/
 theorem part_effect_eq_sum_rank_one {κ : Type*} [Fintype κ] (b : OrthonormalBasis κ ℝ E) (s : Finset κ)
     (p : ι → ℝ) (w Δ : ι → E) :
     ∑ i, p i * ⟪w i, ∑ j ∈ s, ⟪b j, Δ i⟫ • b j⟫ = ∑ j ∈ s, ⟪b j, effM p w Δ (b j)⟫ := by

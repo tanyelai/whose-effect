@@ -1,5 +1,5 @@
 """Two rank correlations of quantities x and y beyond a third quantity z, reported beside the inside maps' comparison of
-predictors (experiments/score/inside_set_post.py) and used for no test (Section 6.2).
+predictors (experiments/score/inside_set_post.py) and used for no test (Section 6.3).
 rank_residual residualises the ranks of x and y linearly on z's rank, as experiments/score/score_inside.py's partial_sp does. It is
 biased under the null of no information beyond z: when x and y both follow z plus independent noise, cells close in z swap
 places in both rankings and leave identical residual patterns, so the statistic is positive. beyond fits each quantity by least

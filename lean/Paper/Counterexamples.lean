@@ -5,7 +5,7 @@ set_option linter.style.header false
 set_option linter.style.longLine false
 
 /-!
-# Appendix A.5: the counterexamples
+# Appendix A.13: the counterexamples
 
 * An indefinite `M` whose top lies below the trace; the first-order undershoot; a per-pair squared error not minimised
   where the mean effect is `T` (its minimum: `Paper.SqErrorMinimiser`).
@@ -23,7 +23,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 variable {ι : Type*} [Fintype ι]
 
-/-! ### B.10 and Corollary 6: counterexamples -/
+/-! ### Appendix A.13 and Corollary 4: counterexamples -/
 
 /-- **An indefinite `M` does not make the top exceed the trace.** For orthonormal `e₀, e₁, e₂` and the two pairs
 `w₁ = e₀, Δ₁ = e₀ + e₂/2`, `w₂ = e₁, Δ₂ = e₁ - e₂/2` with weights `1/2`: `tr M = 1`, every unit `d` has
@@ -84,7 +84,7 @@ theorem counterexample_indefinite [FiniteDimensional ℝ E] (e : Fin 3 → E) (h
 /-- **Undershoot (first order).** For orthonormal `e₀, e₁` and two pairs whose readout directions are orthogonal,
 `w₁ = Δ₁ = e₀` and `w₂ = Δ₂ = e₁` (weights `1/2`), `tr M = 1` while every unit `d` has `⟪d, M d⟫ ≤ 1/2`: the best
 rank-one interchange reaches half the trace, and a target-aimed objective with `τ = tr M` has an empty level set
-(Corollary 6(iii) needs `tr M ∈ [λ_{n-1}, λ₀]`). -/
+(Corollary 4(iii) needs `tr M ∈ [λ_{n-1}, λ₀]`). -/
 theorem counterexample_undershoot [FiniteDimensional ℝ E] (e : Fin 2 → E) (he : Orthonormal ℝ e) :
     let w : Fin 2 → E := ![e 0, e 1]
     let p : Fin 2 → ℝ := fun _ => 1 / 2
@@ -109,7 +109,7 @@ theorem counterexample_undershoot [FiniteDimensional ℝ E] (e : Fin 2 → E) (h
       linarith
     nlinarith
 
-/-- **A per-pair squared error does not aim at `T` (Appendix A.5).** For orthonormal `e₀, e₁, e₂` and the
+/-- **A per-pair squared error does not aim at `T` (Appendix A.13).** For orthonormal `e₀, e₁, e₂` and the
 two pairs `w₁ = e₀, Δ₁ = e₀ + 3e₁`, `w₂ = Δ₂ = e₂` (weights `1/2`, per-pair effects `Tᵢ = 1`): the target `T = tr M = 1`
 is reached by the unit `(e₀ + e₁)/√2`, yet the per-pair squared error `∑ pᵢ (eᵢ(d) - Tᵢ)²` is at least `100/121` at every
 unit `d` whose mean effect is `T`, and only `1/4` at the unit `(e₀ + e₂)/√2`; so it is not minimised where the mean

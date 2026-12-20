@@ -6,7 +6,7 @@ entities a model knows or the words that are one token for it, are built for eve
 (`experiments/matrix/data.sha256`).
 
 We use every source the way its authors did. Where the method needs a change, the change, its reason and the script that
-makes it are here; the paper's Appendix B.1 points to this page for each one. Each change is marked **R** when the method
+makes it are here; the paper's Appendix B points to this page for each one. Each change is marked **R** when the method
 requires it, with the reason, or **C** when it is our choice, in which case the authors' version is often built as well.
 
 What the method needs from a task:
@@ -46,16 +46,16 @@ number-agreement tasks into number-only pairs (`agr_num/<task>__num/`), with lem
 | difference | class | in the release |
 |---|---|---|
 | a row whose label is more than one token is dropped | R: a one-token label | the readout drops such rows; for CausalGym none is dropped in any model (the `dropped` count in `experiments/results/readout/readout_<model>_m_causalgym.json`, written by `experiments/scripts/readout.py`) |
-| a constant learning rate instead of their schedule | C | stated in the paper's Appendix B.3 |
+| a constant learning rate instead of their schedule | C | stated in the paper's Appendix B |
 | number-only agreement (`agr_num/`) re-pairs their six number-agreement tasks | R: it isolates number from the lemma | built by `make_agr_num.py` |
 | `agr_num/` pairs are not mirrored pair by pair | R: each is built from one CausalGym row, and every row of theirs comes with its mirror, so the set is balanced by class (50/50 in every test file), which is what the class-signed mean difference uses; a pairwise mirror would double the rows and DAS's steps | stated |
 
 **Comparable with their results: yes.**
 - Section 7.1 reads their published tables
   (`experiments/causalgym/causalgym_published_tables.json`, parsed by `experiments/causalgym/parse_published_tables.py`).
-- Their code was re-run as released and with only the position call fixed (Appendix E.2; `experiments/run/causalgym_rerun.sh`,
+- Their code was re-run as released and with only the position call fixed (arXiv v1, Appendix E.2; `experiments/run/causalgym_rerun.sh`,
   `experiments/causalgym/rerun/position_fix.patch`, scored by `experiments/score/score_causalgym_rerun.py`).
-- `experiments/causalgym/` also holds three checks of the released call (Appendix E.2), which need a clone of their
+- `experiments/causalgym/` also holds three checks of the released call (arXiv v1, Appendix E.2), which need a clone of their
   repository and their environment with pyvene (`experiments/causalgym/rerun/requirements_frozen.txt`): `index_shift_exposure.py`
   (its output is `index_shift_exposure.json`), `released_call_scope.py` (the appendix's counts of shifted cells and of reads
   past the end of a sentence) and `released_call_unit_test.py`.
@@ -225,7 +225,7 @@ paper's models.
 ## IOI
 
 **Ours** (`make_ioi_pairs.py`, `ioi/`, the paper's "IOI, ours"): one sentence frame (4 openers x 10 places x 10 objects). The
-names, places and objects are our own lists, not Wang et al.'s, as the paper's Appendix B.1 says.
+names, places and objects are our own lists, not Wang et al.'s.
 
 **Wang et al. (2023)** (`github.com/redwoodresearch/Easy-Transformer`, commit ea15315, `easy_transformer/ioi_dataset.py`,
 sha256 94a72de90e426382322fd690669024a0d2d4bd72a45ed9ce820a99ae9173d231; MIT licence): 15 BABA templates and their ABBA
@@ -240,7 +240,7 @@ and test on templates 11–15 and theirs.
 | only names that are one token in every tokenizer given | R: a one-token label | stated |
 | with two names (`ioi_wang_1`), five of the 50 test pairs are training frames with the names swapped | unavoidable with two names | stated |
 
-**Comparable with their results: no.** Section 9.2 quotes Makelov et al.'s 140.7% and 123.6% (their Table 1); the release
+**Comparable with their results: no.** The paper's first version (arXiv v1, Section 9.2) quotes Makelov et al.'s 140.7% and 123.6% (their Table 1); the release
 does not re-run them.
 
 ---

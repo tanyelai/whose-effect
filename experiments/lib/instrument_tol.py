@@ -1,4 +1,4 @@
-"""The instruments' tolerance (App. C.1, "Numerical checks"): an instrument compares two computations of quantities that are equal
+"""The instruments' tolerance (arXiv v1, App. C.1, "Numerical checks"): an instrument compares two computations of quantities that are equal
 in exact arithmetic (the readout's logits and the model's; T from the readout and from the forward pass; the network's own
 interchange at the readout cell and T; the logits of an unpatched run with attention frozen and of the base run). In float32,
 the paper's precision, the tolerance is a scale of the rounding, not a rigorous bound: gamma_D * S, with

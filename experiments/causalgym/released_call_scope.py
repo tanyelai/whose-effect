@@ -1,4 +1,4 @@
-"""The scope of CausalGym's position fix, without a model (the paper's Appendix E.2): on every CausalGym task, with the
+"""The scope of CausalGym's position fix, without a model (arXiv v1, Appendix E.2): on every CausalGym task, with the
 authors' own sampler and compute_pos('last') in Pythia's tokenizer (the training sample, seed 42, 100 batches of 4; the two
 evaluation samples, seeds 1 and 420, 25 batches of 4, as in their data.py and das.py), for every (pair, region) from the first
 variable region on, the index each call reads. compute_pos returns pos = [source positions, base positions]; the fixed call

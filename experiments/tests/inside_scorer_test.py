@@ -1,4 +1,4 @@
-"""Tests experiments/score/score_inside.py: its tests of the maps inside the network (Section 6; App. D.1) and the checks that stop it.
+"""Tests experiments/score/score_inside.py: its tests of the maps inside the network (Section 6; arXiv v1, App. D.1) and the checks that stop it.
 Synthetic data only (maps with known answers; no model, no outputs of the runs); exits 1 on a failure.
 The scorer's tests used here, with their output keys: a cross-entropy start above the first-order top lambda_1, the ceiling
 (ceiling); the first-order excess (lambda_1 - tr M) ranking DAS's excess over the network's own interchange G (excess_rank); the share of an

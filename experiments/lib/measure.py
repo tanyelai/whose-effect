@@ -24,7 +24,7 @@ def clusters(keys):
 
 def boot_counts(cluster, B=2000, seed=95):
     """Row counts (B, n) of a cluster bootstrap: each resample draws as many clusters as there are, with replacement, and a
-    row counts as often as its cluster was drawn (the paper's resampling of mirrored pairs, Section 4.4)."""
+    row counts as often as its cluster was drawn (the paper's resampling of mirrored pairs, Section 4)."""
     u, inv = np.unique(cluster, return_inverse=True)
     draw = np.random.default_rng(seed).integers(0, len(u), size=(B, len(u)))
     per = np.stack([np.bincount(r, minlength=len(u)) for r in draw])

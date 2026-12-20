@@ -1,7 +1,7 @@
 """Tests experiments/lib/instrument_tol.py with the logit scales in experiments/results/logit_scale.json. Needs that output of the runs (written
 by experiments/run/logit_scale.sh); no model is loaded; exits 1 on a failure.
 An instrument compares two float32 computations of one quantity. Its tolerance is k gamma_D S, the rounding of a dot product of
-the model's width D at its largest |label logit| S, with k = 2 for a logit and 8 for an effect (App. C.1, "Numerical checks").
+the model's width D at its largest |label logit| S, with k = 2 for a logit and 8 for an effect (arXiv v1, App. C.1, "Numerical checks").
 Checks: every model of SMALL and LARGE (experiments/matrix/registry.py) has a scale (the scale series and Qwen2.5-32B are not checked
 here); the largest instrument values recorded in the runs, written in here, pass (Pythia-160m's readout, 1.6e-3 for a logit,
 and its maps, 4.0e-3 for an effect; Pythia-410m's map at 1.83e-3); a patching error of a third of the model's median |T| fails

@@ -1,10 +1,10 @@
 """The sentiment direction of Tigges et al. (hollinsworth2024 in paper/refs.bib) re-run with the authors' code on seven models
-from three starts (tab:sentiment, in Appendix E.3; experiments/results/score_sentiment_reread.json). Per model: its layers, the layer the
+from three starts (tab:sentiment, in arXiv v1, Appendix E.3; experiments/results/score_sentiment_reread.json). Per model: its layers, the layer the
 published rule selects (the largest score over layers, all positions patched: a complete cut), the score there (the three
 starts' mean, % on the authors' logit-difference metric), the interval with that choice counted (the simultaneous band over
 layers, blocks of two neighbouring prompts) read against 100%, the same reading in every start (asserted), the Bonferroni-t
 reading beside it, and the network's own interchange at the adjective and verb positions (a partial cut): its largest value
-over the layers after the first block. Writes paper/sections/tab_sentiment.tex.
+over the layers after the first block. Writes build/tables-v1/tab_sentiment.tex.
 Usage: python -I paper/scripts/table_sentiment.py
 """
 import json
@@ -19,7 +19,7 @@ ORDER = ["gpt2", "pythia-160m", "pythia-410m", "pythia-1b", "pythia-1.4b", "Smol
 NAME = {"gpt2": "GPT-2 small", "pythia-160m": "Pythia-160m", "pythia-410m": "Pythia-410m", "pythia-1b": "Pythia-1b",
         "pythia-1.4b": "Pythia-1.4b", "SmolLM2-360M": "SmolLM2-360M", "Qwen2.5-0.5B": "Qwen2.5-0.5B"}
 READ = {"above": "above", "indistinguishable": "includes", "below": "below"}
-# the band was chosen after the first start (s = 0) of Pythia-160m and of Pythia-410m had been seen (Section 7.3); the table
+# the band was chosen after the first start (s = 0) of Pythia-160m and of Pythia-410m had been seen (arXiv v1, Section 7.3); the table
 # marks them
 RETRO = {"pythia-160m", "pythia-410m"}
 DAG = r"$^\dagger$"
@@ -51,10 +51,10 @@ for m in ORDER:
     own = max(x["own_E1"] for L, x in v["own_E1_per_layer"].items() if int(L) > 0)       # a complete cut at the embeddings: exactly 100
     lines.append(f"    {NAME[m]}{DAG if m in RETRO else ''} & {len(v['own_E1_per_layer']) - 1} & {b['L_star'] - 1} & {b['Y_star']:.1f} & "
                  f"[{b['lower']:.1f}, {b['upper']:.1f}] {READ[b['against_100']]} & {bonf(b)} & {own:.1f} \\\\")
-# the text (Section 7.3 and Appendix E.3): no model lies above 100% under the band or under the conservative reading
+# the text (arXiv v1, Section 7.3 and Appendix E.3): no model lies above 100% under the band or under the conservative reading
 assert not any(S[m]["block2"]["mean"]["against_100"] == "above" or bonf(S[m]["block2"]["mean"]).endswith("above") for m in S if "block2" in S[m])
 lines += [r"    \bottomrule", r"  \end{tabular}", r"\end{table}"]
-out = figdata.ROOT / "paper/sections/tab_sentiment.tex"
+out = figdata.ROOT / "build/tables-v1/tab_sentiment.tex"; out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text("% Written by paper/scripts/table_sentiment.py from experiments/results/score_sentiment_reread.json; do not edit.\n"
                + "\n".join(lines) + "\n")
 print("\n".join(lines))

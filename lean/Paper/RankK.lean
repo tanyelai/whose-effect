@@ -4,9 +4,9 @@ set_option linter.style.header false
 set_option linter.style.longLine false
 
 /-!
-# Appendix A.3 under one shared direction: a larger rank does not raise the top
+# Proposition 14 (Appendix A.11), under one shared direction: a larger rank does not raise the top
 
-When `𝔼[w Δᵀ] = w̄ mᵀ` (Proposition 7), a rank-`k` interchange along an orthonormal family `q₁, …, q_k` has mean
+When `𝔼[w Δᵀ] = w̄ mᵀ` (Proposition 3), a rank-`k` interchange along an orthonormal family `q₁, …, q_k` has mean
 first-order effect `∑ₗ ⟪qₗ, w̄⟫ ⟪qₗ, m⟫`. This sum never exceeds the rank-one top `(⟪w̄, m⟫ + ‖w̄‖ ‖m‖)/2`, whatever `k`:
 with `v` the projection of `w̄` on the family's span, the reflection `2v - w̄` has the norm of `w̄`, and Cauchy–Schwarz for
 it and `m` is the bound. The top is reached by the bisector completed with directions orthogonal to `w̄`, which exist

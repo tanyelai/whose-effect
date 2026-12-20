@@ -1,5 +1,5 @@
 """The sentiment direction of Tigges et al. re-read with the authors' code and fitting protocol, scored with intervals (Section 7;
-Section 7.3 and Appendix E.3, Table 10). experiments/tests/sentiment_reread_scorer_test.py tests it on synthetic re-reads.
+Section 7.3, and arXiv v1, Appendix E.3 and Table 10). experiments/tests/sentiment_reread_scorer_test.py tests it on synthetic re-reads.
 Inputs: experiments/results/sentiment_reread_<model>_seed<s>.json and _rows.json (experiments/scripts/sentiment_reread.py, --seed=0,1,2,
 --save_rows=1), seven models, and each run's record in experiments/logs/ (env.json, done.json).
 Provenance: each output names its seed, objective, epochs, learning rate and the authors' prompts.yaml by sha256, and these

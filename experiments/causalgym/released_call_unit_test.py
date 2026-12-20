@@ -1,6 +1,6 @@
 """CausalGym's released unit-locations call against the fixed one, on the same pairs: which token each call reads.
 
-The paper's Appendix E.2 (token positions in the released code). A weight-free unit test on a tiny random GPT-NeoX (2 layers,
+arXiv v1's Appendix E.2 (token positions in the released code). A weight-free unit test on a tiny random GPT-NeoX (2 layers,
 width 64, 4 heads, MLP width 128; Pythia-160m's configuration and tokenizer otherwise, torch seed 0), with CausalGym's own
 Dataset, compute_pos and intervention_config and pyvene's interventions. It needs a clone of CausalGym's repository at
 commit 0f3129f (github.com/aryamanarora/causalgym) and an environment with pyvene 0.1.6, as their requirements pin

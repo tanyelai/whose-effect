@@ -1,5 +1,5 @@
-"""The readout's scorer: the tests of Section 5 and Appendix C.1 on every task and model, and Gemma-2 with and without its cap
-(Appendix C.4), checked on synthetic outputs by experiments/tests/readout_scorer_test.py.
+"""The readout's scorer: the tests of Section 5 and arXiv v1, Appendix C.1 on every task and model, and Gemma-2 with and without its cap
+(Section 5.3 and Appendix A.14), checked on synthetic outputs by experiments/tests/readout_scorer_test.py.
 
 Inputs: experiments/results/readout/readout_<model>_m_<group>[__uncapped].{json,npz} (experiments/scripts/readout.py). Every output must be the
 output of its unit in experiments/matrix/registry.py (registry.unverified checks the json; the npz must have the sha256 the run wrote
@@ -9,7 +9,7 @@ regenerated from the saved cluster ids and seed and checked against the run's ch
 same resample. The run recomputes lambda_1 on each resample, and every ratio that involves it uses the basic (bias-correcting)
 interval. RAVEL's pairs share entities across clusters, so every RAVEL row (every group named ravel_attributes*, with or without
 the start-of-text token, held-out prompts included) that the mirror-cluster rule defines is read again with the two-way interval
-by the entity of each value (experiments/lib/ravel_twoway.py; Appendix B.4): T's interval, the room, the excess and cross-entropy against
+by the entity of each value (experiments/lib/ravel_twoway.py; arXiv v1, Appendix B.4): T's interval, the room, the excess and cross-entropy against
 the squared error. A row whose two-way T is not above 0 leaves the counts.
 A task enters the main population when it is one of MAIN's, not skipped, has at least 20 test clusters, and its T's interval
 lies above 0. Two-label tasks (one_q): one label pair and a class sign equal to the label sign (or signed by label). The DAS
@@ -65,7 +65,7 @@ if FAKE:
 else:
     import registry  # noqa: E402
     RES = ROOT / "experiments/results/readout"; SMALL, LARGE = registry.SMALL, registry.LARGE; TAG = registry.tag
-    SCALE = registry.SCALE + registry.QWEN32                # the sizes within the families above (App. C.7) and Qwen2.5-32B, same rules
+    SCALE = registry.SCALE + registry.QWEN32                # the sizes within the families above (arXiv v1, App. C.7) and Qwen2.5-32B, same rules
 sel = A.get("models", "all")
 # all: every model measured; small_large: the six small and the four large models; or model tags, comma-separated
 SELECTORS = {"small": SMALL, "large": LARGE, "small_large": SMALL + LARGE, "all": SMALL + LARGE + SCALE}

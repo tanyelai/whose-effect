@@ -1,4 +1,4 @@
-"""Readings of one named set of inside maps (Section 6; App. D.1), from the inside-map scorer's per-cell records
+"""Readings of one named set of inside maps (Section 6; arXiv v1, App. D.1), from the inside-map scorer's per-cell records
 (experiments/score/score_inside.py, run by experiments/score/score_inside_set.py) and the maps' own files; the scorer's tests trace-families are
 described there. experiments/tests/inside_set_post_test.py tests it on synthetic data.
 - Checks after the run, per map of the list of maps (experiments/matrix/inside_maps.tsv): the run's --data is the list's (a map whose

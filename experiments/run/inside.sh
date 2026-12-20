@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The maps inside the network (Section 6 and Appendix D.1), one experiments/scripts/inside.py run per model and task: the six small
+# The maps inside the network (Section 6 and arXiv v1, Appendix D.1), one experiments/scripts/inside.py run per model and task: the six small
 # models on every task of the paper's sources (CausalGym's 29 from its snapshot; the 49 others from the data folders that
 # experiments/matrix/inside_maps.tsv names: each model's own for Kumon, RAVEL and the sentiment templates, experiments/tasks/ for IOI,
 # number-only agreement and SST), and the four large models on Section 6's three tasks (experiments/matrix/inside_sets.json). A map

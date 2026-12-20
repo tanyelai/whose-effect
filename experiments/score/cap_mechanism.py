@@ -1,4 +1,4 @@
-"""Gemma-2's soft cap, an exploratory reading (Appendix C.4, "Mechanism (exploratory)"): why the first-order description is looser with the final logit
+"""Gemma-2's soft cap, an exploratory reading (arXiv v1, Appendix C.4, "Mechanism (exploratory)"): why the first-order description is looser with the final logit
 soft cap, computed from the saved raw (pre-cap) label logits of the test pairs.
 
 Per main-population task of gemma-2-9b, with the cap and without it (same pairs, same hidden states; the two runs differ only in

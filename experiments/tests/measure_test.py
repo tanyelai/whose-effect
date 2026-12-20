@@ -1,8 +1,8 @@
 """Tests experiments/lib/measure.py on cases with known answers. Synthetic data only (no model, no outputs of the runs); exits 1 on a
 failure.
 measure.py holds the arithmetic the readout and its scorers share: mirror clusters, cluster resampling, ratios of means,
-intervals, p-values, false-discovery control, lambda_1 of M on each resample and the optimiser on the unit sphere (Section 4.4;
-App. C.1).
+intervals, p-values, false-discovery control, lambda_1 of M on each resample and the optimiser on the unit sphere (Section 4;
+arXiv v1, App. C.1).
 
 - clusters pairs each row with its mirror (duplicates with duplicates) and leaves unmirrored rows alone;
 - boot_counts resamples clusters: mirror partners always carry the same count, each resample draws as many clusters as

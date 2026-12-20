@@ -4,11 +4,11 @@ set_option linter.style.header false
 set_option linter.style.longLine false
 
 /-!
-# Appendix A.1 and Remark 10: the error of the first-order expansion, and attribution patching
+# Appendix A.1 and Proposition 13: the error of the first-order expansion, and attribution patching
 
 * The midpoint expansion's second-order term `½ vᵀH(v - Δ)`, its vanishing for the full swap, its rank-one form, and its
-  cancellation on mirrored pairs; the full swap is first-order exact up to a third-order remainder (Theorem 5(ii)).
-* Attribution patching's second-order term cancels on mirrored pairs (Remark 10).
+  cancellation on mirrored pairs; the full swap is first-order exact up to a third-order remainder (Theorem 2(ii)).
+* Attribution patching's second-order term cancels on mirrored pairs (Proposition 13).
 -/
 
 namespace Paper
@@ -49,7 +49,7 @@ theorem mirrored_second_order (H : E →ₗ[ℝ] E) (v Δ : E) :
   rw [h, inner_neg_left]
   ring
 
-/-- **Theorem 5(ii), to third order.** With `φ t = F (c + t (Δ/2))` three times continuously differentiable and
+/-- **Theorem 2(ii), to third order.** With `φ t = F (c + t (Δ/2))` three times continuously differentiable and
 `|φ'''| ≤ L` on `[-1, 1]`, the full swap's effect `F (c + Δ/2) - F (c - Δ/2)` differs from the first-order value
 `⟪w, Δ⟫`, `w` the gradient at the midpoint `c`, by at most `L/3`; `L` scales as `‖Δ‖³`. -/
 theorem full_swap_third_order [CompleteSpace E] (F : E → ℝ) (c Δ w : E) (hgrad : HasGradientAt F w c)
@@ -75,7 +75,7 @@ theorem full_swap_third_order [CompleteSpace E] (F : E → ℝ) (c Δ w : E) (hg
   convert h using 2
   ring
 
-/-! ### Remark 10 Attribution patching -/
+/-! ### Proposition 13 Attribution patching -/
 
 /-- Attribution patching uses the gradient at the base point, `w_b = w - ½ H Δ + r`. On a mirrored pair
 (`-Δ`, `-H`, remainder `r'`) the second-order terms cancel, so on a mirrored set it estimates the trace to third order. -/

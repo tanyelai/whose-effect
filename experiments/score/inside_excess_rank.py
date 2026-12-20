@@ -1,4 +1,4 @@
-"""excess_rank's parts, map by map: the first-order excess ranked against each naive predictor before training (Section 6.2).
+"""excess_rank's parts, map by map: the first-order excess ranked against each naive predictor before training (Section 6.3).
 excess_rank (experiments/score/inside_set_post.py, excess_rank_compare) keeps, per map, only the first-order excess's rank
 correlation minus the best of the naive predictors on that map. This keeps every predictor's own correlation, with the same
 arithmetic (copied; checked against the post scorer's excess_rank_per_map, which must agree exactly), on the cells the post scorer

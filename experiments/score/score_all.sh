@@ -17,7 +17,7 @@ if have "experiments/results/readout/readout_Qwen2.5-32B_m_*.npz" && ! grep -q '
   step logit_scale_32b "$PY" -I experiments/score/logit_scale_from_saved.py --models=Qwen2.5-32B --hidden=5120
 fi
 
-# the readout (Section 5, App. C.1)
+# the readout (Section 5, arXiv v1, App. C.1)
 step readout              "$PY" -I experiments/score/score_readout.py --models=all
 step readout_sentence     "$PY" -I experiments/score/score_readout_sentence.py
 step ce_law               "$PY" -I experiments/score/score_readout_ce_law.py
@@ -28,7 +28,7 @@ step rank                 "$PY" -I experiments/score/score_readout_rank.py --mod
 step cap_mechanism        "$PY" -I experiments/score/cap_mechanism.py
 if have "experiments/results/readout/dirs/*.npz"; then step derive_from_dirs "$PY" -I experiments/score/derive_from_dirs.py; fi
 
-# inside the network (Section 6, App. D.1): each set of maps, then its readings
+# inside the network (Section 6, arXiv v1, App. D.1): each set of maps, then its readings
 for s in small_npi_fg_agr small_causalgym small_other small_all large_npi_fg_agr; do
   step "inside_$s" "$PY" -I experiments/score/score_inside_set.py --set=$s --again=1
 done

@@ -4,7 +4,7 @@ set_option linter.style.header false
 set_option linter.style.longLine false
 
 /-!
-# Proposition 9: the trace's error on a mirrored set, and cross-entropy's derivative in the base label's logit
+# Proposition 8: the trace's error on a mirrored set, and cross-entropy's derivative in the base label's logit
 
 * Along a pair's swap `g t = z (h_b + t Δ)`, `T = g 1 - g 0 = ∫₀¹ g'`. The base-point trace is the trapezoid rule
   `(g'(0) + g'(1))/2` (the pair contributes `g'(0)`, its mirror `g'(1)`), the midpoint trace is the midpoint rule `g'(1/2)`.
@@ -14,7 +14,7 @@ set_option linter.style.longLine false
 * The mirror of a pair (base `h_s`, difference `-Δ`, measure `-z`) has the path `t ↦ -g (1 - t)`, whose derivative is
   `g'(1)` at its base point and `g'(1/2)` at its midpoint.
 * Cross-entropy of the source label, `CE z = -z s + log Σⱼ exp (z j)` over the raw logits `z` (the paper's `o`, not its
-  log odds), has derivative `softmax z b` in another label's logit `z b` (Section 3, the paragraph after Corollary 6).
+  log odds), has derivative `softmax z b` in another label's logit `z b` (Proposition 5(i)).
 For a general smooth `g` the remainders are bounded in `Paper/TrapezoidRemainder.lean` (the relation up to `L/480` when
 `|g⁽⁵⁾| ≤ L` on `[0, 1]`; the leading-order errors up to the fourth derivative).
 -/
@@ -45,17 +45,17 @@ def wholeT (a : Fin 5 → ℝ) : ℝ := quartic a 1 - quartic a 0
 noncomputable def trapezoid (a : Fin 5 → ℝ) : ℝ := (quartic' a 0 + quartic' a 1) / 2
 noncomputable def midpoint (a : Fin 5 → ℝ) : ℝ := quartic' a (1 / 2)
 
-/-- **Proposition 9, the relation.** For every `g` of degree at most four, the midpoint trace's error is exactly `-1/2`
+/-- **Proposition 8, the relation.** For every `g` of degree at most four, the midpoint trace's error is exactly `-1/2`
 of the base-point (trapezoid) trace's. -/
 theorem midpoint_error_neg_half (a : Fin 5 → ℝ) :
     midpoint a - wholeT a = -(1 / 2) * (trapezoid a - wholeT a) := by
   unfold midpoint wholeT trapezoid quartic quartic'; ring
 
-/-- **Proposition 9, Simpson's rule.** `(trapezoid + 2 midpoint)/3 = T` for every `g` of degree at most four. -/
+/-- **Proposition 8, Simpson's rule.** `(trapezoid + 2 midpoint)/3 = T` for every `g` of degree at most four. -/
 theorem simpson_exact (a : Fin 5 → ℝ) : (trapezoid a + 2 * midpoint a) / 3 = wholeT a := by
   unfold midpoint wholeT trapezoid quartic quartic'; ring
 
-/-- **Proposition 9, the errors.** For a cubic (`a 4 = 0`, so `g''' = 6 a 3`), the trapezoid's error is `g'''/12`. -/
+/-- **Proposition 8, the errors.** For a cubic (`a 4 = 0`, so `g''' = 6 a 3`), the trapezoid's error is `g'''/12`. -/
 theorem trapezoid_error_cubic (a : Fin 5 → ℝ) (h4 : a 4 = 0) : trapezoid a - wholeT a = 6 * a 3 / 12 := by
   unfold wholeT trapezoid quartic quartic'; rw [h4]; ring
 

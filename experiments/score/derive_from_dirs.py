@@ -2,7 +2,7 @@
 experiments/results/readout/derived_from_dirs.json, which paper/scripts/numbers_main.py reads.
 Per model, group and task of every readout run of the models in experiments/matrix/registry.py's SMALL, LARGE, SCALE and QWEN32
 (Gemma-2's runs without its cap are left out, as in the paper's numbers):
-- the angle check of Section 4.3: from the saved midpoint factors A = W Q and B = Delta Q (A_i . B_i is each test pair's
+- the angle check of Section 4: from the saved midpoint factors A = W Q and B = Delta Q (A_i . B_i is each test pair's
   midpoint trace term, checked against the run's tr_mid), the angle between the class-signed mean gradient wbar = E[s w] and the
   class-signed mean difference E[s Delta], and between wbar and m = E[c Delta] with c_i = w_i . wbar / |wbar|^2 (Proposition
   3.4's weighting by each pair's coefficient along the shared direction), in degrees;

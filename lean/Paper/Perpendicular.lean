@@ -4,7 +4,7 @@ set_option linter.style.header false
 set_option linter.style.longLine false
 
 /-!
-# Section 3.2, after Example 1: a part exceeds the whole only through its perpendicular component
+# Section 3.1, after Example 1: a part exceeds the whole only through its perpendicular component
 
 For one pair with readout gradient `w` and difference `Δ`, the rank-one interchange along a unit `d` moves the state by
 `p = ⟪d, Δ⟫ d`. Split `p` into its component along `Δ`, `(⟪p, Δ⟫ / ‖Δ‖²) Δ`, and the rest, perpendicular to `Δ`. The part

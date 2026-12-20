@@ -1,4 +1,4 @@
-"""The NPI decomposition's scorer (Figure 11; Section 5.4 and Appendix C.6).
+"""The NPI decomposition's scorer (arXiv v1, Figure 11; Section 5.4 and arXiv v1, Appendix C.6).
 
 Per model, over Kumon & Yanaka's NPI constructions: the share of a direction's log-odds effect that comes from lowering the base
 label's logit, -mean(dz_b) / mean(dz_s - dz_b). Predictions (medians over tasks):

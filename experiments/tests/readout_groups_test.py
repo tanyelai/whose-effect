@@ -3,7 +3,7 @@ experiments/score/score_readout.py and experiments/score/score_readout_rank.py a
 runs); exits on the first failed assert.
 - Constructions: RAVEL's plain, JSON and value forms of an attribute are one construction; distinct attributes stay distinct.
 - The two-way interval: RAVEL's pairs share entities across mirror clusters, so its room and its excess are read with a two-way
-  cluster interval by the entity of each value (Appendix B.4). On a synthetic RAVEL task whose effect varies by entity, the mirror
+  cluster interval by the entity of each value (arXiv v1, Appendix B.4). On a synthetic RAVEL task whose effect varies by entity, the mirror
   bootstrap's "above" must not survive the two-way reading; the two-way bounds must equal an independent call of ratio_twoway
   on the same data (a scorer that kept the mirror bounds, or used one-way clusters, fails); the mirror bootstrap's readings stay
   beside (mirror_readings); a task whose T is not above zero under the two-way interval leaves the counts; rows that do not

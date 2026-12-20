@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The NPI decomposition at the readout (Section 5.4 and Appendix C.6, Figure 11): for Kumon & Yanaka's eight NPI constructions, one-directional and
+# The NPI decomposition at the readout (Section 5.4, and arXiv v1, Appendix C.6 and Figure 11): for Kumon & Yanaka's eight NPI constructions, one-directional and
 # mirrored, where the log-odds gain of the top and of cross-entropy DAS comes from. It reads the readout's saved directions
 # (bash experiments/run/readout.sh first). An output already there is skipped.
 # Usage: bash experiments/run/decomp.sh [<model> ...]      (default: every model of the paper)

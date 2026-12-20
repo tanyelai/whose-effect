@@ -1,0 +1,29 @@
+% Written by paper/scripts/fig_guide_e.py --current from the values it asserts; do not edit.
+\begin{table}[tbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lr r@{\,}l r@{\,}l r@{\,}l lr@{}}
+    \toprule
+    & & & & \multicolumn{2}{c}{\ding{182}\ measure $G^*$} & \multicolumn{3}{c}{\ding{183}\ read $e$ against $G^*$} & \begin{tabular}[b]{@{}r@{}}\ding{184}\ freeze\\attention\end{tabular} \\
+    \cmidrule(lr){5-6}\cmidrule(lr){7-9}\cmidrule(l){10-10}
+    Word & Layer & \multicolumn{2}{c}{$e$} & \multicolumn{2}{c}{$G^*$} & \multicolumn{2}{c}{$e/G^*$} & reading & removed \\
+    \midrule
+    \multicolumn{10}{@{}l}{\emph{Running example}} \\
+    ``sweet'' & 2 & 0.31 & {\scriptsize[0.25, 0.38]} & 0.50 & {\scriptsize[0.47, 0.54]} & 0.62 & {\scriptsize[0.52, 0.72]} & \textcolor{netblue}{\textbf{below $G^*$}} & 3\% \\
+    ``sweet'' & 8 & 0.53 & {\scriptsize[0.47, 0.58]} & 0.54 & {\scriptsize[0.51, 0.57]} & 0.97 & {\scriptsize[0.90, 1.04]} & \textcolor{netblue}{\textbf{within $G^*$}} & 17\% \\
+    ``cherished'' & 10 & 0.86 & {\scriptsize[0.81, 0.92]} & 0.102 & {\scriptsize[0.093, 0.110]} & 8.5 & {\scriptsize[7.8, 9.3]} & \textcolor{dasorange}{\textbf{excess}} & 89\% \\
+    \multicolumn{2}{@{}l}{the readout} & 2.98 & {\scriptsize[2.91, 3.05]} & 1 & {\scriptsize(exact)} & 2.98 & {\scriptsize[2.91, 3.05]} & \textcolor{dasorange}{\textbf{excess}} & 0\% \\
+    ``I'' & 16 & 0.048 & {\scriptsize[0.041, 0.055]} & 0.0001 & {\scriptsize[$-$0.0002, 0.0003]} & --- &  & \textcolor{offred}{\textbf{off-route}} & 88\% \\
+    \addlinespace
+    \multicolumn{10}{@{}l}{\emph{Second template}} \\
+    ``very'' & 12 & 0.49 & {\scriptsize[0.43, 0.55]} & 0.007 & {\scriptsize[$-$0.030, 0.041]} & --- &  & \textcolor{offred}{\textbf{off-route}} & 12\% \\
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{A learned effect reported beside what the network itself produces at the same site.} The three
+  steps, applied to cells of the running example and to the last word of a second template in the same model. Values
+  are in units of each template's own $T$, each with its 95\% interval. The reading follows from the intervals alone.
+  It reads $e/G^*$ where the interval of $G^*$ lies above zero, and $e$ where it does not. ``Removed'' is the share of $e$
+  that freezing attention removes.}
+  \label{tab:check}
+\end{table}
