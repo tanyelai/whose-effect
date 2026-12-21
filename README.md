@@ -1,8 +1,6 @@
 <div align="center">
 
-# Whose Effect Is It?
-
-**How Objectives Inflate Learned Subspace Interventions**
+# Whose Effect Is It? How Objectives Inflate Learned Subspace Interventions
 
 Toygar Tanyel · Serkan Ayvaz
 
